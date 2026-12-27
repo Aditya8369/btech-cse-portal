@@ -1,6 +1,6 @@
-RTMNU B.Tech CSE Portal (Sem I & II · NEP 2024–25)
+B.Tech CSE Study Portal (Sem I & II · NEP 2024–25)
 
-An interactive Curriculum, Visual Lab & AI Study Hub for Rashtrasant Tukadoji Maharaj Nagpur University (RTMNU) B.Tech First Year (CSE / IT / CT / AI&ML / DS / Cyber Security) students.
+An interactive Curriculum, Visual Lab & AI Study Hub for First Year B.Tech (CSE / IT / CT / AI&ML / DS / Cyber Security) students following the NEP 2024–25 framework.
 
 Built with a warm alabaster & soft amber editorial aesthetic, zero-build frontend, local Markdown notes workspace, and a secure Gemini AI serverless backend powered by Vercel.
 
@@ -50,46 +50,10 @@ Floating Ask AI Tutor for quick follow-up doubts on any subject.
 
 📁 Project Structure
 
-rtmnu-cse-portal/
+btech-cse-portal/
 ├── index.html      # Main single-file frontend (HTML, Tailwind CSS, JS, Visual Labs)
 ├── api/
 │   └── ai.js       # Vercel Serverless Function (Gemini 2.5 Flash proxy)
 ├── vercel.json     # Vercel routing & API rewrite configuration
 ├── package.json    # Project metadata ("type": "module")
 └── README.md       # Documentation
-
-
-🚀 Deploy on Vercel
-
-Fork or clone this repository:
-
-git clone https://github.com/rohan-kakde/rtmnu-cse-portal.git
-
-
-Go to vercel.com → Add New Project → import rohan-kakde/rtmnu-cse-portal.
-
-Keep Framework Preset as Other.
-
-Expand Environment Variables and add:
-
-Key: GEMINI_API_KEY
-
-Value: (Your Gemini API key from Google AI Studio)
-
-Click Deploy.
-
-Note: Your API key is never exposed in the frontend or GitHub repository. All AI requests are securely routed through the api/ai.js serverless function using process.env.GEMINI_API_KEY.
-
-🛠️ Built With
-
-HTML5, CSS3 & Vanilla JavaScript
-
-Tailwind CSS (CDN)
-
-HTML5 Canvas (for interactive physics, math, and algorithm animations)
-
-Vercel Serverless Functions + Gemini 2.5 Flash API
-
-📄 License
-
-Open for educational use by RTMNU B.Tech students.
