@@ -1,6 +1,7 @@
 {
-"name": "rtmnu-cse-portal",
+"name": "btech-cse-portal",
 "version": "1.0.0",
-"description": "RTMNU B.Tech CSE Sem I & II Syllabus, Visual Lab & AI Study Portal",
+"description": "B.Tech CSE Sem I & II Syllabus, Visual Lab & AI Study Portal (NEP 2024-25)",
+"type": "module",
 "private": true
 }
