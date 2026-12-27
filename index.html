@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RTMNU B.Tech CSE Portal · Sem I & II (NEP 2024-25)</title>
+  <title>B.Tech CSE Study Portal · Sem I & II (NEP 2024-25)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Sans), JetBrains Mono (Code) -->
@@ -162,7 +162,7 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-serif font-semibold text-lg tracking-tight truncate">RTMNU CSE Portal</span>
+            <span class="font-serif font-semibold text-lg tracking-tight truncate">B.Tech CSE Portal</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-amberSoft text-amberDeep border border-amberLight">NEP 2024-25</span>
           </div>
           <p class="text-[11px] text-stoneMuted hidden md:block">B.Tech Sem I & II · Syllabus, Animations & Notes</p>
@@ -197,7 +197,7 @@
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amberSoft/80 border border-amberLight text-amberDeep text-xs font-medium mb-3">
-            Rashtrasant Tukadoji Maharaj Nagpur University
+            Engineering First Year Curriculum (NEP 2024-25)
           </span>
           <h1 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-charcoal leading-tight">
             First Year B.Tech CSE <span class="italic font-normal text-amberDeep">Curriculum & Study Hub</span>
@@ -294,7 +294,7 @@
           Subject-Specific Visual <span class="italic font-normal text-amberDeep">Lab</span>
         </h2>
         <p class="mt-2 text-sm sm:text-base text-stoneMuted max-w-2xl">
-          Interactive simulations built directly for every RTMNU Semester I & II subject. Switch tabs below or launch any lab directly from a subject card.
+          Interactive simulations built directly for every Semester I & II CSE subject. Switch tabs below or launch any lab directly from a subject card.
         </p>
       </div>
 
@@ -579,10 +579,10 @@
           </div>
           <div class="bg-charcoal text-amberSoft rounded-xl p-4 font-mono text-xs space-y-2">
             <div id="termOutput" class="h-44 overflow-y-auto space-y-1 text-stone-200">
-              <div class="text-amberLight">Welcome to RTMNU Linux Sandbox. Try: ls, pwd, whoami, date, uname, clear</div>
+              <div class="text-amberLight">Welcome to CSE Linux Sandbox. Try: ls, pwd, whoami, date, uname, clear</div>
             </div>
             <div class="flex items-center gap-2 pt-2 border-t border-stone-700">
-              <span class="text-emerald-400">student@rtmnu:~$</span>
+              <span class="text-emerald-400">student@cse-portal:~$</span>
               <input id="termInput" type="text" placeholder="Type a command and press Enter..." class="flex-1 bg-transparent outline-none text-white" />
             </div>
           </div>
@@ -718,7 +718,7 @@
   <div id="aiTutorPanel" class="fixed bottom-20 left-5 z-50 w-[92vw] max-w-sm bg-white rounded-2xl border border-warmBorder shadow-2xl hidden flex flex-col overflow-hidden no-print">
     <div class="px-4 py-3 bg-cream border-b border-warmBorder flex items-center justify-between">
       <div>
-        <h4 class="font-serif font-semibold text-sm text-charcoal">RTMNU AI Study Tutor</h4>
+        <h4 class="font-serif font-semibold text-sm text-charcoal">AI Study Tutor</h4>
         <p class="text-[10px] text-stoneMuted font-mono">Powered by Gemini Flash</p>
       </div>
       <button id="closeAiTutorBtn" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
@@ -736,7 +736,7 @@
 
   <!-- ======================= APPLICATION SCRIPT ======================= -->
   <script>
-    // Complete RTMNU B.Tech CSE (NEP 2024-25) Syllabus Data
+    // Complete B.Tech CSE (NEP 2024-25) Syllabus Data
     const SYLLABUS = {
       sem1: {
         label: "Semester I",
@@ -997,8 +997,8 @@
     };
 
     // State persisted in localStorage
-    const STORAGE_PROGRESS = "rtmnu_cse_progress_v1";
-    const STORAGE_NOTES = "rtmnu_cse_notes_v1";
+    const STORAGE_PROGRESS = "btech_cse_progress_v1";
+    const STORAGE_NOTES = "btech_cse_notes_v1";
 
     let progressState = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || "{}");
     let notesState = JSON.parse(localStorage.getItem(STORAGE_NOTES) || "{}");
@@ -1288,7 +1288,7 @@
       try {
         let prompt = "";
         if (kind === "notes") {
-          prompt = `Generate RTMNU 7-mark exam-oriented study notes in Markdown for Subject: ${activeUnitMeta.code}, Unit: ${activeUnitMeta.title}. Syllabus topics: ${activeUnitMeta.topics}. Include: Definition, Key Points, Formula/Syntax, Example, and Exam Tip.`;
+          prompt = `Generate 7-mark exam-oriented study notes in Markdown for Subject: ${activeUnitMeta.code}, Unit: ${activeUnitMeta.title}. Syllabus topics: ${activeUnitMeta.topics}. Include: Definition, Key Points, Formula/Syntax, Example, and Exam Tip.`;
         } else if (kind === "explain") {
           prompt = `Explain simply (ELI5 with a visual analogy) for a 1st-year B.Tech CSE student: ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
         } else if (kind === "quiz") {
@@ -1325,7 +1325,7 @@
       box.innerHTML += `<div id="${loadingId}" class="p-2.5 rounded-xl bg-cream border border-warmBorder text-stoneMuted mr-6 animate-pulse">Thinking...</div>`;
       box.scrollTop = box.scrollHeight;
       try {
-        const reply = await callGemini(`Student doubt (RTMNU B.Tech CSE Sem 1/2): ${q}`);
+        const reply = await callGemini(`Student doubt (B.Tech CSE Sem 1/2): ${q}`);
         document.getElementById(loadingId).outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed">${renderMarkdown(reply)}</div>`;
       } catch {
         document.getElementById(loadingId).outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 text-rose-700 mr-4">Could not reach AI right now. Try again.</div>`;
@@ -1370,7 +1370,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "rtmnu-cse-study-backup.json";
+      a.download = "btech-cse-study-backup.json";
       a.click();
       URL.revokeObjectURL(url);
       showToast("Backup downloaded!");
@@ -1576,7 +1576,7 @@
     ["sliderFa", "sliderFb", "sliderFc"].forEach(id => document.getElementById(id).addEventListener("input", drawFuzzy));
 
     // --- SIM 10: Python List Slicing ---
-    const pyList = ['R','T','M','N','U','_','C','S','E'];
+    const pyList = ['B','T','E','C','H','_','C','S','E'];
     function drawPySlice() {
       const start = Number(document.getElementById("pyStart").value) || 0;
       const stop = Number(document.getElementById("pyStop").value) || 5;
@@ -1604,10 +1604,10 @@
     // --- SIM 11: Linux Terminal ---
     const termCmds = {
       ls: "syllabus.pdf   notes.md   lab_c/   python_scripts/",
-      pwd: "/home/student/rtmnu-cse",
+      pwd: "/home/student/btech-cse",
       whoami: "student",
       date: new Date().toString(),
-      uname: "Linux rtmnu-sandbox 6.5.0-nep2024 x86_64 GNU/Linux"
+      uname: "Linux cse-sandbox 6.5.0-nep2024 x86_64 GNU/Linux"
     };
     document.getElementById("termInput").addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
@@ -1616,7 +1616,7 @@
       const out = document.getElementById("termOutput");
       if (cmd === "clear") { out.innerHTML = ""; return; }
       const resp = termCmds[cmd] || `bash: ${cmd}: command not found (try: ls, pwd, whoami, date, uname, clear)`;
-      out.innerHTML += `<div><span class="text-emerald-400">student@rtmnu:~$</span> ${cmd}</div><div class="text-amberSoft">${resp}</div>`;
+      out.innerHTML += `<div><span class="text-emerald-400">student@cse-portal:~$</span> ${cmd}</div><div class="text-amberSoft">${resp}</div>`;
       out.scrollTop = out.scrollHeight;
     });
 
