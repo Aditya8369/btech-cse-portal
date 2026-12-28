@@ -14,30 +14,38 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Prompt is required." });
     }
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`;
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        systemInstruction: {
-          parts: [
-            {
-              text: "You are an expert B.Tech CSE professor. Give clear, concise, exam-oriented answers formatted with clean Markdown (bold headings, bullets, code/formulas where helpful)."
-            }
-          ]
-        }
-      })
-    });
+    const models = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
+    let lastError = "";
+    let lastStatus = 500;
 
-    if (!response.ok) {
-      const errText = await response.text();
-      return res.status(response.status).json({ error: errText });
+    for (const model of models) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          systemInstruction: {
+            parts: [
+              {
+                text: "You are an expert B.Tech CSE professor. Give clear, concise, exam-oriented answers formatted with clean Markdown (bold headings, bullets, code/formulas where helpful)."
+              }
+            ]
+          }
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
+        return res.status(200).json({ text });
+      }
+
+      lastStatus = response.status;
+      lastError = await response.text();
     }
 
-    const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
-    return res.status(200).json({ text });
+    return res.status(lastStatus).json({ error: lastError });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Internal server error" });
   }
