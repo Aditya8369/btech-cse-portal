@@ -8,13 +8,12 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "GEMINI_API_KEY is not set in Vercel environment variables." });
   }
 
-  try {
-    const { prompt } = req.body || {};
-    if (!prompt) {
-      return res.status(400).json({ error: "Prompt is required." });
-    }
-
-    const models = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
+    const models = [
+      "gemini-flash-latest",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash-lite",
+      "gemini-1.5-flash"
+    ];
     let lastError = "";
     let lastStatus = 500;
 
@@ -38,11 +37,12 @@ export default async function handler(req, res) {
       if (response.ok) {
         const data = await response.json();
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
-        return res.status(200).json({ text });
+        return res.status(200).json({ text, model });
       }
 
       lastStatus = response.status;
       lastError = await response.text();
+      console.error(`[AI] ${model} failed (${lastStatus}):`, lastError);
     }
 
     return res.status(lastStatus).json({ error: lastError });
