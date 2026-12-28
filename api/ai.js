@@ -15,10 +15,8 @@ export default async function handler(req, res) {
     }
 
     const models = [
-      "gemini-flash-latest",
-      "gemini-2.5-flash-lite",
-      "gemini-2.0-flash-lite",
-      "gemini-1.5-flash"
+      "gemini-3.5-flash-lite",
+      "gemini-flash-latest"
     ];
     let lastError = "";
     let lastStatus = 500;
