@@ -16,6 +16,17 @@ Engineering concepts in the first year—like data structures, circuits, and cor
 - **AI Study Assistant:** Integrated Gemini AI assistant (`/api/ai`) for quick explanations and doubt solving.
 - **Responsive UI:** Fast, lightweight web interface deployed on Vercel.
 
+## Screenshots
+
+### Syllabus & Progress Dashboard
+![Syllabus and Progress Dashboard](docs/screenshots/syllabus-home.png)
+
+### Interactive Visual Lab
+![Interactive Visual Lab](docs/screenshots/visual-lab.png)
+
+### Notes Workspace
+![Notes Workspace](docs/screenshots/notes-workspace.png)
+
 ## Tech Stack
 - **Frontend:** HTML, CSS, JavaScript
 - **Backend / API:** Node.js serverless function (`/api/ai`) powered by the Gemini API
@@ -33,5 +44,32 @@ Engineering concepts in the first year—like data structures, circuits, and cor
 1. Fork this repository using the **Fork** button at the top right.
 2. Clone your fork locally:
    ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/btech-cse-portal.git
+   git clone https://github.com/<your-username>/btech-cse-portal.git
    cd btech-cse-portal
+   ```
+
+### Running Locally
+Since the portal has a static frontend (`index.html`) and a Vercel serverless function (`api/ai.js`), you can run it in two ways:
+
+1. **Frontend only (Syllabus, Visual Lab, and local Notes):**
+   ```bash
+   npx serve .
+   ```
+   Or using Python:
+   ```bash
+   python3 -m http.server 3000
+   ```
+   Then open `http://localhost:3000` in your browser.
+
+2. **Full stack with the AI Study Assistant (`/api/ai`):**
+   Create a `.env` file in the project root with your Gemini API key:
+   ```env
+   GEMINI_API_KEY=your_api_key_here
+   ```
+   Then start the local Vercel dev server:
+   ```bash
+   npx vercel dev
+   ```
+
+## Contributing
+Contributions are welcome! Please check [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
