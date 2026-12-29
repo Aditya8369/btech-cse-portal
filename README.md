@@ -1,59 +1,37 @@
-B.Tech CSE Study Portal (Sem I & II · NEP 2024–25)
+# B.Tech CSE Portal
 
-An interactive Curriculum, Visual Lab & AI Study Hub for First Year B.Tech (CSE / IT / CT / AI&ML / DS / Cyber Security) students following the NEP 2024–25 framework.
+An interactive study and learning portal for B.Tech Computer Science and Engineering (Semester I & II) students, featuring visual simulations, structured Markdown notes, and an AI-powered study assistant.
 
-Built with a warm alabaster & soft amber editorial aesthetic, zero-build frontend, local Markdown notes workspace, and a secure Gemini AI serverless backend powered by Vercel.
+🌐 **Live Demo:** [https://btech-cse-portal.vercel.app/](https://btech-cse-portal.vercel.app/)  
+💻 **Repository:** [https://github.com/rohan-kakde/btech-cse-portal](https://github.com/rohan-kakde/btech-cse-portal)
 
-✨ Features
+---
 
-Complete Sem I & II Syllabus: Organized by category (BSC, ESC, PCC, VSC/SEC, AEC/IKS, CC), credits, teaching hours, and SEE/CIE exam schemes.
+## Why This Project Matters
+Engineering concepts in the first year—like data structures, circuits, and core CS fundamentals—are much easier to grasp when you can visualize them interactively instead of only reading static PDFs. **B.Tech CSE Portal** brings visual simulations, clean syllabus notes, and quick AI explanations together in one free, open-source platform.
 
-Interactive Visual Lab (12 Subject Simulations):
+## Key Features
+- **Interactive Simulations:** 12 visual simulations to explore core Semester I & II concepts hands-on.
+- **Structured Notes:** Clean, readable Markdown notes organized by subject and topic.
+- **AI Study Assistant:** Integrated Gemini AI assistant (`/api/ai`) for quick explanations and doubt solving.
+- **Responsive UI:** Fast, lightweight web interface deployed on Vercel.
 
-C Programming: Binary Search & Bubble Sort Visualizer
+## Tech Stack
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend / API:** Node.js serverless function (`/api/ai`) powered by the Gemini API
+- **Deployment:** Vercel
 
-BEE: Logic Gates & Live Truth Table Simulator
+---
 
-Chemistry: Beer-Lambert Law Spectrophotometer
+## Getting Started Locally
 
-Web Design: CSS Flexbox & Box Model Playground
+### Prerequisites
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) (LTS recommended)
 
-Communication Skills: Interactive Communication Cycle & Barriers
-
-Applied Algebra: 2D Matrix Transformation & Eigenvalue Explorer
-
-Physics: Optical Fiber Total Internal Reflection (TIR) & NA Calculator
-
-MFCS: Fuzzy Set Triangular Membership Function Plotter
-
-Python: List Slicing [start:stop:step] Visualizer
-
-CAO: CPU Instruction Cycle & Cache Hit/Miss Tracer
-
-Linux (SEC): Mini Browser Terminal Sandbox
-
-IKS: Ancient Indian Mathematics Timeline
-
-Notes Workspace & Progress Tracking:
-
-Mark units as Completed, In Progress, or Revision Needed.
-
-Write and preview Markdown notes per unit (auto-saved to localStorage).
-
-Export / Import full JSON backups anytime.
-
-Gemini AI Study Assistant (via /api/ai):
-
-Generate 7-Mark Notes, Explain Simply (ELI5), and 5-Q Quiz / Viva directly inside any unit's notes drawer.
-
-Floating Ask AI Tutor for quick follow-up doubts on any subject.
-
-📁 Project Structure
-
-btech-cse-portal/
-├── index.html      # Main single-file frontend (HTML, Tailwind CSS, JS, Visual Labs)
-├── api/
-│   └── ai.js       # Vercel Serverless Function (Gemini 2.5 Flash proxy)
-├── vercel.json     # Vercel routing & API rewrite configuration
-├── package.json    # Project metadata ("type": "module")
-└── README.md       # Documentation
+### Installation
+1. Fork this repository using the **Fork** button at the top right.
+2. Clone your fork locally:
+   ```bash
+   git clone [https://github.com/](https://github.com/)<your-username>/btech-cse-portal.git
+   cd btech-cse-portal
