@@ -677,13 +677,20 @@
       <div class="p-3.5 rounded-xl bg-amberSoft/60 border border-amberLight space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-amberDeep flex items-center gap-1.5">✨ AI Study Notes Assistant</span>
-          <span id="aiSpinner" class="hidden text-[11px] font-mono text-amberDeep animate-pulse">Generating...</span>
+          <span id="aiSpinner" class="hidden items-center gap-1.5 text-[11px] font-mono text-amberDeep">
+            <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+            </svg>
+            <span>Generating...</span>
+          </span>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button id="btnAiNotes" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amberDeep text-white hover:bg-amber-700 transition">Generate 7-Mark Notes</button>
           <button id="btnAiExplain" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white border border-amberLight text-amberDeep hover:bg-amberSoft transition">Explain Simply</button>
           <button id="btnAiQuiz" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white border border-amberLight text-amberDeep hover:bg-amberSoft transition">5-Q Quiz / Viva</button>
         </div>
+        <div id="drawerAiError" class="hidden text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5"></div>
       </div>
 
       <!-- Mode switch -->
@@ -732,7 +739,7 @@
     </div>
     <form id="aiTutorForm" class="p-3 border-t border-warmBorder flex gap-2 bg-cream/60">
       <input id="aiTutorInput" type="text" placeholder="Ask a doubt..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs focus:outline-none focus:border-amberMid" required />
-      <button type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition">Send</button>
+      <button id="aiTutorSubmit" type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition">Send</button>
     </form>
   </div>
 
@@ -1012,15 +1019,40 @@
 
     // Gemini API helper (uses Vercel serverless /api/ai endpoint)
     async function callGemini(promptText) {
-      const res = await fetch("/api/ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: promptText })
-      });
-      if (!res.ok) throw new Error(`API error (${res.status})`);
-      const data = await res.json();
-      if (!data.text) throw new Error("Empty response from AI.");
-      return data.text;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      try {
+        const res = await fetch("/api/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: promptText }),
+          signal: controller.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          let fallback = "AI assistant is temporarily unavailable. Please try again in a moment.";
+          if (res.status === 429 || res.status === 503) {
+            fallback = "AI assistant is busy right now. Please try again in a moment.";
+          } else if (res.status === 504) {
+            fallback = "AI request timed out. Please try again in a moment.";
+          }
+          throw new Error(data.error || fallback);
+        }
+        if (!data.text) {
+          throw new Error("AI assistant returned an empty response. Please try again.");
+        }
+        return data.text;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("AI request timed out. Please try again in a moment.");
+        }
+        if (err && err.name === "TypeError") {
+          throw new Error("Could not reach the AI assistant. Check your connection and try again.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
 
     function saveState() {
@@ -1206,6 +1238,11 @@
       previewMode = false;
       document.getElementById("noteTextarea").classList.remove("hidden");
       document.getElementById("notePreviewBox").classList.add("hidden");
+      const errBox = document.getElementById("drawerAiError");
+      if (errBox) {
+        errBox.textContent = "";
+        errBox.classList.add("hidden");
+      }
       document.getElementById("togglePreviewBtn").textContent = "Preview";
       highlightStatusBtns(progressState[unitId] || "none");
       drawerBackdrop.classList.remove("hidden");
@@ -1283,10 +1320,24 @@
     });
 
     // AI Assistant buttons inside Notes Drawer
+    let drawerAiBusy = false;
     async function runDrawerAi(kind) {
+      if (drawerAiBusy) return;
+      drawerAiBusy = true;
       const spinner = document.getElementById("aiSpinner");
+      const errBox = document.getElementById("drawerAiError");
       const ta = document.getElementById("noteTextarea");
+      const aiBtns = ["btnAiNotes", "btnAiExplain", "btnAiQuiz"].map(id => document.getElementById(id));
+
+      errBox.textContent = "";
+      errBox.classList.add("hidden");
       spinner.classList.remove("hidden");
+      spinner.classList.add("inline-flex");
+      aiBtns.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.add("opacity-60", "cursor-not-allowed");
+      });
+
       try {
         let prompt = "";
         if (kind === "notes") {
@@ -1300,9 +1351,18 @@
         ta.value = ta.value ? `${ta.value}\n\n---\n\n${reply}` : reply;
         showToast("AI content added to note! Click Save Note.");
       } catch (err) {
-        showToast("AI request failed. Please try again.");
+        const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+        showToast(msg);
       } finally {
         spinner.classList.add("hidden");
+        spinner.classList.remove("inline-flex");
+        aiBtns.forEach(btn => {
+          btn.disabled = false;
+          btn.classList.remove("opacity-60", "cursor-not-allowed");
+        });
+        drawerAiBusy = false;
       }
     }
 
@@ -1315,22 +1375,42 @@
     document.getElementById("fabAiTutor").addEventListener("click", () => aiPanel.classList.toggle("hidden"));
     document.getElementById("closeAiTutorBtn").addEventListener("click", () => aiPanel.classList.add("hidden"));
 
+    let aiTutorBusy = false;
     document.getElementById("aiTutorForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (aiTutorBusy) return;
       const input = document.getElementById("aiTutorInput");
+      const submitBtn = document.getElementById("aiTutorSubmit");
       const box = document.getElementById("aiTutorMessages");
       const q = input.value.trim();
       if (!q) return;
+
+      aiTutorBusy = true;
       input.value = "";
-      box.innerHTML += `<div class="p-2.5 rounded-xl bg-charcoal text-white ml-6">${q.replace(/</g, "&lt;")}</div>`;
+      input.disabled = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      submitBtn.classList.add("opacity-60", "cursor-not-allowed");
+
+      box.innerHTML += `<div class="p-2.5 rounded-xl bg-charcoal text-white ml-6">${q.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>`;
       const loadingId = "ai-load-" + Date.now();
-      box.innerHTML += `<div id="${loadingId}" class="p-2.5 rounded-xl bg-cream border border-warmBorder text-stoneMuted mr-6 animate-pulse">Thinking...</div>`;
+      box.innerHTML += `<div id="${loadingId}" class="p-2.5 rounded-xl bg-cream border border-warmBorder text-stoneMuted mr-6 flex items-center gap-2"><svg class="w-3.5 h-3.5 animate-spin text-amberDeep shrink-0" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg><span>Thinking...</span></div>`;
       box.scrollTop = box.scrollHeight;
+
       try {
         const reply = await callGemini(`Student doubt (B.Tech CSE Sem 1/2): ${q}`);
         document.getElementById(loadingId).outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed">${renderMarkdown(reply)}</div>`;
-      } catch {
-        document.getElementById(loadingId).outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 text-rose-700 mr-4">Could not reach AI right now. Try again.</div>`;
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
+        const safeMsg = msg.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        document.getElementById(loadingId).outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 mr-4">${safeMsg}</div>`;
+      } finally {
+        input.disabled = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send";
+        submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
+        aiTutorBusy = false;
+        input.focus();
       }
       box.scrollTop = box.scrollHeight;
     });
