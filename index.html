@@ -1051,6 +1051,15 @@
         <button id="togglePreviewBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Preview</button>
       </div>
 
+      <!-- Rich Markdown Toolbar -->
+      <div id="noteMdToolbar" role="toolbar" aria-label="Markdown formatting toolbar" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-md-action="bold" aria-label="Bold" title="Bold (Ctrl+B)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-warmBorder text-charcoal hover:border-amberMid hover:bg-amberSoft/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">B</button>
+        <button type="button" data-md-action="italic" aria-label="Italic" title="Italic (Ctrl+I)" class="px-2.5 py-1 rounded-lg text-xs italic font-serif bg-white border border-warmBorder text-charcoal hover:border-amberMid hover:bg-amberSoft/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">I</button>
+        <button type="button" data-md-action="code" aria-label="Inline code" title="Inline code" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white border border-warmBorder text-charcoal hover:border-amberMid hover:bg-amberSoft/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">&lt;&gt;</button>
+        <button type="button" data-md-action="list" aria-label="Bullet list" title="Bullet list" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid hover:bg-amberSoft/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">&bull; List</button>
+        <button type="button" data-md-action="heading" aria-label="Heading" title="Heading" class="px-2.5 py-1 rounded-lg text-xs font-serif font-semibold bg-white border border-warmBorder text-charcoal hover:border-amberMid hover:bg-amberSoft/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">H</button>
+      </div>
+
       <!-- Markdown Textarea & Live Preview -->
       <textarea id="noteTextarea" rows="10" placeholder="Write your study notes here or click an AI button above..." class="w-full p-3 rounded-xl bg-cream border border-warmBorder text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid resize-y"></textarea>
       <div id="notePreviewBox" class="hidden w-full min-h-[200px] p-3 rounded-xl bg-cream border border-warmBorder text-xs leading-relaxed overflow-y-auto md-content min-w-0"></div>
@@ -2028,6 +2037,7 @@
       document.getElementById("noteTextarea").value = note.content || "";
       document.getElementById("noteTagsInput").value = (note.tags || []).join(", ");
       previewMode = false;
+      document.getElementById("noteMdToolbar").classList.remove("hidden");
       document.getElementById("noteTextarea").classList.remove("hidden");
       document.getElementById("notePreviewBox").classList.add("hidden");
       const errBox = document.getElementById("drawerAiError");
@@ -2068,17 +2078,115 @@
       });
     });
 
+    function computeMarkdownEdit(value, start, end, action) {
+      const text = value || "";
+      const s = Math.max(0, Math.min(start ?? 0, text.length));
+      const e = Math.max(s, Math.min(end ?? s, text.length));
+      const selected = text.slice(s, e);
+      const before = text.slice(0, s);
+      const after = text.slice(e);
+      const needsNewline = s > 0 && before[before.length - 1] !== "\n";
+      const linePrefix = needsNewline ? "\n" : "";
+
+      if (action === "bold" || action === "italic" || action === "code") {
+        const markers = {
+          bold: ["**", "**", "bold text"],
+          italic: ["*", "*", "italic text"],
+          code: ["`", "`", "code"]
+        };
+        const [open, close, placeholder] = markers[action];
+        const inner = selected || placeholder;
+        const inserted = `${open}${inner}${close}`;
+        return {
+          value: before + inserted + after,
+          selStart: s + open.length,
+          selEnd: s + open.length + inner.length
+        };
+      }
+
+      if (action === "list") {
+        if (selected) {
+          const formatted = selected
+            .split("\n")
+            .map(line => (line.trim() ? (line.startsWith("- ") ? line : `- ${line}`) : line))
+            .join("\n");
+          const inserted = `${linePrefix}${formatted}`;
+          return {
+            value: before + inserted + after,
+            selStart: s + linePrefix.length,
+            selEnd: s + inserted.length
+          };
+        }
+        const inserted = `${linePrefix}- list item`;
+        const selStart = s + linePrefix.length + 2;
+        return {
+          value: before + inserted + after,
+          selStart,
+          selEnd: selStart + "list item".length
+        };
+      }
+
+      if (action === "heading") {
+        if (selected) {
+          const clean = selected.replace(/^#{1,3}\s+/, "");
+          const inserted = `${linePrefix}## ${clean}`;
+          return {
+            value: before + inserted + after,
+            selStart: s + linePrefix.length + 3,
+            selEnd: s + inserted.length
+          };
+        }
+        const inserted = `${linePrefix}## Heading`;
+        const selStart = s + linePrefix.length + 3;
+        return {
+          value: before + inserted + after,
+          selStart,
+          selEnd: selStart + "Heading".length
+        };
+      }
+
+      return { value: text, selStart: s, selEnd: e };
+    }
+
+    function applyMarkdownFormat(action) {
+      const ta = document.getElementById("noteTextarea");
+      if (!ta || previewMode) return;
+      const next = computeMarkdownEdit(ta.value, ta.selectionStart, ta.selectionEnd, action);
+      ta.value = next.value;
+      ta.focus();
+      ta.setSelectionRange(next.selStart, next.selEnd);
+    }
+
+    document.querySelectorAll("#noteMdToolbar [data-md-action]").forEach(btn => {
+      btn.addEventListener("click", () => applyMarkdownFormat(btn.dataset.mdAction));
+    });
+
+    document.getElementById("noteTextarea").addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === "b") {
+        e.preventDefault();
+        applyMarkdownFormat("bold");
+      } else if (key === "i") {
+        e.preventDefault();
+        applyMarkdownFormat("italic");
+      }
+    });
+
     document.getElementById("togglePreviewBtn").addEventListener("click", () => {
       previewMode = !previewMode;
       const ta = document.getElementById("noteTextarea");
       const pv = document.getElementById("notePreviewBox");
+      const tb = document.getElementById("noteMdToolbar");
       if (previewMode) {
         pv.innerHTML = renderMarkdown(ta.value);
         ta.classList.add("hidden");
+        tb.classList.add("hidden");
         pv.classList.remove("hidden");
         document.getElementById("togglePreviewBtn").textContent = "Edit";
       } else {
         ta.classList.remove("hidden");
+        tb.classList.remove("hidden");
         pv.classList.add("hidden");
         document.getElementById("togglePreviewBtn").textContent = "Preview";
       }
