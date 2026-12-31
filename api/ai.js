@@ -8,6 +8,50 @@ function getFriendlyError(status) {
   return "AI assistant is temporarily unavailable. Please try again in a moment.";
 }
 
+function extractQuizQuestions(rawText) {
+  if (typeof rawText !== "string" || !rawText.trim()) return null;
+  let cleaned = rawText.trim();
+  const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch) cleaned = fenceMatch[1].trim();
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    const objStart = cleaned.indexOf("{");
+    const objEnd = cleaned.lastIndexOf("}");
+    if (objStart !== -1 && objEnd > objStart) {
+      try {
+        parsed = JSON.parse(cleaned.slice(objStart, objEnd + 1));
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : null);
+  if (!list || !list.length) return null;
+
+  const valid = list
+    .map(item => {
+      if (!item || typeof item.question !== "string" || !Array.isArray(item.options)) return null;
+      const options = item.options.map(o => String(o).trim()).filter(Boolean);
+      const ansIdx = Number(item.answerIndex);
+      if (!item.question.trim() || options.length < 2 || options.length > 6 || !Number.isInteger(ansIdx) || ansIdx < 0 || ansIdx >= options.length) {
+        return null;
+      }
+      return {
+        question: item.question.trim(),
+        options,
+        answerIndex: ansIdx,
+        explanation: typeof item.explanation === "string" ? item.explanation.trim() : ""
+      };
+    })
+    .filter(Boolean);
+
+  return valid.length ? valid : null;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -19,13 +63,18 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt, stream = false, language } = req.body || {};
+    const { prompt, stream = false, language, format = "markdown" } = req.body || {};
     let explanationLanguage = "English";
     if (language === "hi") explanationLanguage = "Hindi in Devanagari script";
     if (language === "hinglish") explanationLanguage = "Hinglish (a natural mix of Hindi and English in Latin script)";
     if (typeof prompt !== "string" || !prompt.trim()) {
       return res.status(400).json({ error: "Please enter a question or prompt." });
     }
+
+    const isQuiz = format === "quiz" && !stream;
+    const systemText = isQuiz
+      ? `You are an expert B.Tech CSE professor. Return ONLY valid JSON (no markdown fences) matching: {"questions":[{"question":"...","options":["...","...","...","..."],"answerIndex":0,"explanation":"..."}]}. Create exactly 5 multiple-choice questions with 4 options each. Write questions and explanations in ${explanationLanguage}, keeping technical terms and code in English.`
+      : `You are an expert B.Tech CSE professor. Give clear, concise, exam-oriented answers formatted with clean Markdown (bold headings, bullets, code/formulas where helpful). Write explanations in ${explanationLanguage}. Keep all technical terms and code in English.`;
 
     const models = [
       "gemini-3.5-flash-lite",
@@ -45,20 +94,21 @@ export default async function handler(req, res) {
         const timeoutId = setTimeout(() => controller.abort(), 15000);
 
         try {
+          const bodyPayload = {
+            contents: [{ parts: [{ text: prompt.trim() }] }],
+            systemInstruction: {
+              parts: [{ text: systemText }]
+            }
+          };
+          if (isQuiz) {
+            bodyPayload.generationConfig = { responseMimeType: "application/json" };
+          }
+
           const response = await fetch(apiUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             signal: controller.signal,
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt.trim() }] }],
-              systemInstruction: {
-                parts: [
-                  {
-                    text: `You are an expert B.Tech CSE professor. Give clear, concise, exam-oriented answers formatted with clean Markdown (bold headings, bullets, code/formulas where helpful). Write explanations in ${explanationLanguage}. Keep all technical terms and code in English.`
-                  }
-                ]
-              }
-            })
+            body: JSON.stringify(bodyPayload)
           });
 
           if (response.ok) {
@@ -99,6 +149,10 @@ export default async function handler(req, res) {
 
             const data = await response.json();
             const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
+            if (isQuiz) {
+              const quiz = extractQuizQuestions(text);
+              return res.status(200).json({ text, quiz, model });
+            }
             return res.status(200).json({ text, model });
           }
 
