@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate JSON, JS syntax, and local links
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate JSON files (package.json, vercel.json)
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const file of ["package.json", "vercel.json"]) {
+              if (!fs.existsSync(file)) continue;
+              JSON.parse(fs.readFileSync(file, "utf8"));
+              console.log("Valid JSON:", file);
+            }
+          '
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check api/ai.js
+
+      - name: Check local HTML asset references
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            if (!fs.existsSync("index.html")) process.exit(0);
+            const html = fs.readFileSync("index.html", "utf8");
+            const refs = [...html.matchAll(/(?:src|href)="([^"#?]+)"/g)].map(m => m[1]);
+            const missing = refs.filter(r => !/^(https?:|mailto:|tel:|data:|javascript:)/i.test(r) && !fs.existsSync(path.resolve(r.replace(/^\//, ""))));
+            if (missing.length) {
+              console.error("Missing local references in index.html:", missing);
+              process.exit(1);
+            }
+            console.log("Verified", refs.length, "references in index.html");
+          '
