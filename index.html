@@ -399,6 +399,9 @@
           <button data-cat="VSC" class="cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid">VSC / SEC</button>
           <button data-cat="AEC" class="cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid">AEC / IKS</button>
           <button data-cat="CC" class="cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid">CC</button>
+          <button type="button" id="starredOnly" aria-pressed="false" class="px-3 py-1 rounded-full text-xs font-medium border border-amberLight text-amberDeep hover:border-amberMid aria-pressed:bg-amberDeep aria-pressed:text-white">
+            <span aria-hidden="true">★</span> Starred Only
+          </button>
         </div>
       </div>
 
@@ -1417,6 +1420,15 @@
     // State persisted in localStorage
     const STORAGE_PROGRESS = "btech_cse_progress_v1";
     const STORAGE_NOTES = "btech_cse_notes_v1";
+    const STORAGE_STARS = "btech_cse_starred_v1";
+    const starredOnly = document.getElementById("starredOnly");
+    const starredUnits = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_STARS) || "[]");
+      if (Array.isArray(saved)) saved.forEach(id => starredUnits.add(id));
+    } catch {
+      showToast("Could not load starred units.");
+    }
 
     let progressState = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || "{}");
     let notesState = JSON.parse(localStorage.getItem(STORAGE_NOTES) || "{}");
@@ -1807,16 +1819,49 @@
       return '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stoneMuted">Not Started</span>';
     }
 
+    starredOnly.addEventListener("click", () => {
+      starredOnly.setAttribute("aria-pressed", starredOnly.getAttribute("aria-pressed") !== "true");
+      renderSyllabus();
+    });
+
+    function toggleStar(event) {
+      event.stopPropagation();
+      const button = event.currentTarget;
+      const id = button.dataset.starUnit;
+      const selected = !starredUnits.has(id);
+      if (selected) starredUnits.add(id);
+      else starredUnits.delete(id);
+      try {
+        localStorage.setItem(STORAGE_STARS, JSON.stringify([...starredUnits]));
+      } catch {
+        showToast("Star changes will only last until you reload.");
+      }
+      if (!selected && starredOnly.getAttribute("aria-pressed") === "true") {
+        renderSyllabus();
+        starredOnly.focus();
+      } else {
+        button.setAttribute("aria-pressed", selected);
+        button.textContent = selected ? "★" : "☆";
+      }
+    }
+
     function renderCourseCard(course) {
-      const matchSearch = (text) => !searchQuery || text.toLowerCase().includes(searchQuery.toLowerCase());
-      const courseMatches = matchSearch(course.name) || matchSearch(course.code) || course.units.some(u => matchSearch(u.title) || matchSearch(u.topics));
-      if (!courseMatches) return "";
       if (currentCat !== "ALL" && course.category !== currentCat) return "";
+      const matchSearch = (text) => !searchQuery || text.toLowerCase().includes(searchQuery.toLowerCase());
+      const courseMatches = matchSearch(course.name) || matchSearch(course.code);
+      const unitMatches = u => matchSearch(u.title) || matchSearch(u.topics);
+      const onlyStars = starredOnly.getAttribute("aria-pressed") === "true";
+      let units = course.units;
+      if (onlyStars) {
+        units = units.filter(u => starredUnits.has(u.id) && (courseMatches || unitMatches(u)));
+        if (!units.length) return "";
+      } else if (!courseMatches && !units.some(unitMatches)) return "";
 
       const completedCount = course.units.filter(u => progressState[u.id] === "completed").length;
       const unitPct = course.units.length ? Math.round((completedCount / course.units.length) * 100) : 0;
 
-      const unitsHtml = course.units.map(u => {
+      const unitsHtml = units.map(u => {
+        const starred = starredUnits.has(u.id);
         const st = progressState[u.id] || "none";
         const hasNote = !!notesState[u.id];
         return `
@@ -1829,6 +1874,8 @@
                   ${hasNote ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amberSoft text-amberDeep">📝 Note</span>' : ''}
                 </div>
               </div>
+              <button type="button" data-star-unit="${u.id}" aria-pressed="${starred}" aria-label="Star ${course.code} ${u.title}"
+                onclick="toggleStar(event)" class="no-print shrink-0 -my-1.5 w-8 h-8 rounded-lg text-xl text-amberDeep hover:bg-amberSoft focus-visible:ring-2 focus-visible:ring-amberMid">${starred ? "★" : "☆"}</button>
               <svg class="w-4 h-4 text-stoneMuted shrink-0 mt-0.5 accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
             <div class="accordion-content">
@@ -1881,9 +1928,17 @@
             </div>
           </div>
           ${unitsHtml}
-          ${labsHtml}
+          ${onlyStars ? "" : labsHtml}
         </div>
       `;
+    }
+
+    function renderCourses(sem) {
+      const cards = sem.courses.map(renderCourseCard).join("");
+      const message = starredOnly.getAttribute("aria-pressed") === "true"
+        ? "No matching starred units. Turn off Starred Only to see other units."
+        : "No matching courses or topics found.";
+      return cards || `<div class="bg-white rounded-2xl border border-warmBorder p-12 text-center text-stoneMuted">${message}</div>`;
     }
 
     function renderSyllabus() {
@@ -1897,21 +1952,19 @@
                 <span>Semester I</span>
                 <span class="text-xs font-mono font-normal px-2.5 py-1 rounded-full bg-amberSoft text-amberDeep">20 Credits</span>
               </h2>
-              <div class="space-y-4">${SYLLABUS.sem1.courses.map(renderCourseCard).join("")}</div>
+              <div class="space-y-4">${renderCourses(SYLLABUS.sem1)}</div>
             </div>
             <div>
               <h2 class="font-serif text-2xl font-semibold mb-4 flex items-center justify-between">
                 <span>Semester II</span>
                 <span class="text-xs font-mono font-normal px-2.5 py-1 rounded-full bg-amberSoft text-amberDeep">20 Credits</span>
               </h2>
-              <div class="space-y-4">${SYLLABUS.sem2.courses.map(renderCourseCard).join("")}</div>
+              <div class="space-y-4">${renderCourses(SYLLABUS.sem2)}</div>
             </div>
           </div>
         `;
       } else {
-        const sem = SYLLABUS[currentSem];
-        const cards = sem.courses.map(renderCourseCard).filter(Boolean).join("");
-        html = cards || `<div class="bg-white rounded-2xl border border-warmBorder p-12 text-center text-stoneMuted">No matching courses or topics found.</div>`;
+        html = renderCourses(SYLLABUS[currentSem]);
       }
       container.innerHTML = html;
       updateStats();
