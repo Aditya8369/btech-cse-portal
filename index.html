@@ -185,6 +185,7 @@
       <nav class="hidden md:flex items-center gap-1 bg-white p-1 rounded-xl border border-warmBorder shadow-sm">
         <button data-view="syllabus" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-amberSoft text-amberDeep">Syllabus</button>
         <button data-view="animations" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Visual Lab</button>
+        <button data-view="graph" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Concept Map</button>
         <button data-view="notes" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Notes Workspace</button>
       </nav>
 
@@ -196,6 +197,7 @@
     <div class="md:hidden border-t border-warmBorder px-4 py-2 flex items-center gap-1 bg-cream/95">
       <button data-view="syllabus" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep">Syllabus</button>
       <button data-view="animations" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Visual Lab</button>
+      <button data-view="graph" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Map</button>
       <button data-view="notes" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Notes</button>
     </div>
   </header>
@@ -735,6 +737,65 @@
       </div>
 
       <div id="allNotesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ======================= VIEW 4: CONCEPT DEPENDENCY GRAPH ======================= -->
+    <section id="view-graph" class="hidden animate-fade-slide">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amberSoft border border-amberLight text-amberDeep text-xs font-medium mb-3">
+            Semester I → II Concept Map
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-charcoal">
+            Prerequisite &amp; Concept <span class="italic font-normal text-amberDeep">Dependency Graph</span>
+          </h2>
+          <p class="mt-2 text-sm text-stoneMuted max-w-2xl">
+            See how Semester I fundamentals feed directly into Semester II subjects. Hover or click any unit to trace its prerequisites and downstream topics.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="relative w-full sm:w-64">
+            <svg class="w-4 h-4 text-stoneMuted absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="graphSearch" type="text" placeholder="Find a unit or topic..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-warmBorder text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+          </div>
+          <button id="btnClearGraphSelect" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition shadow-sm">
+            Clear Selection
+          </button>
+        </div>
+      </div>
+
+      <!-- Track Filter & Legend -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-track="all" class="graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight transition">All Tracks</button>
+          <button data-track="programming" class="graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition">Programming</button>
+          <button data-track="math" class="graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition">Math &amp; Theory</button>
+          <button data-track="systems" class="graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition">Hardware &amp; Systems</button>
+          <button data-track="science" class="graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition">Science</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-stoneMuted bg-white px-3.5 py-2 rounded-xl border border-warmBorder shadow-sm">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Completed</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white border-2 border-stone-300"></span>Pending</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amberDeep"></span>Prerequisite</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Unlocks</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-charcoal"></span>Selected</span>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Graph Container -->
+      <div id="conceptGraphWrap" class="bg-white rounded-2xl border border-warmBorder shadow-sm p-3 sm:p-5 overflow-x-auto mb-5">
+        <svg id="conceptGraphSvg" class="block w-full min-w-[840px] select-none" role="img" aria-label="Unit-level prerequisite and concept dependency graph"></svg>
+      </div>
+
+      <!-- Selected Unit Inspector -->
+      <div id="graphInspector" class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
+        <p class="text-xs sm:text-sm text-stoneMuted">Click or hover any unit node above to inspect its prerequisites, downstream Semester II topics, and completion status.</p>
+      </div>
     </section>
 
   </main>
@@ -1379,6 +1440,10 @@
       localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(progressState));
       localStorage.setItem(STORAGE_NOTES, JSON.stringify(notesState));
       updateStats();
+      const viewGraph = document.getElementById("view-graph");
+      if (viewGraph && !viewGraph.classList.contains("hidden") && typeof renderConceptGraph === "function") {
+        renderConceptGraph();
+      }
     }
 
     function showToast(msg) {
@@ -1841,9 +1906,11 @@
         });
         document.getElementById("view-syllabus").classList.toggle("hidden", view !== "syllabus");
         document.getElementById("view-animations").classList.toggle("hidden", view !== "animations");
+        document.getElementById("view-graph").classList.toggle("hidden", view !== "graph");
         document.getElementById("view-notes").classList.toggle("hidden", view !== "notes");
         if (view === "notes") renderAllNotes();
         if (view === "animations") initActiveSim();
+        if (view === "graph") renderConceptGraph();
       });
     });
 
@@ -1901,6 +1968,7 @@
         b.classList.toggle("text-stoneMuted", !isAnim);
       });
       document.getElementById("view-syllabus").classList.add("hidden");
+      document.getElementById("view-graph").classList.add("hidden");
       document.getElementById("view-notes").classList.add("hidden");
       document.getElementById("view-animations").classList.remove("hidden");
       selectSimTab(simId);
@@ -2849,6 +2917,458 @@
         });
       }
     }
+
+    // ======================= CONCEPT DEPENDENCY GRAPH =======================
+    const CONCEPT_GRAPH_NODES = [
+      // Column 0: Early Sem I foundations
+      { id: "s1-c-u1", shortLabel: "C Basics & Operators", track: "programming", col: 0 },
+      { id: "s1-c-u2", shortLabel: "C Loops & Branching", track: "programming", col: 0 },
+      { id: "s1-alg-u1", shortLabel: "Linear Algebra I", track: "math", col: 0 },
+      { id: "s1-bee-u1", shortLabel: "Analog & Op-Amps", track: "science", col: 0 },
+      { id: "s1-bee-u2", shortLabel: "Digital Logic Gates", track: "systems", col: 0 },
+      { id: "s1-chem-u3", shortLabel: "Nanomaterials", track: "science", col: 0 },
+
+      // Column 1: Core Sem I concepts
+      { id: "s1-c-u3", shortLabel: "C Arrays (1D & 2D)", track: "programming", col: 1 },
+      { id: "s1-c-u4", shortLabel: "Strings & Pointers", track: "programming", col: 1 },
+      { id: "s1-c-u5", shortLabel: "C Functions & Recursion", track: "programming", col: 1 },
+      { id: "s1-alg-u2", shortLabel: "Vector Spaces & Rank", track: "math", col: 1 },
+      { id: "s1-alg-u5", shortLabel: "Sequences & Series", track: "math", col: 1 },
+      { id: "s1-bee-u3", shortLabel: "Microcontrollers & ADC", track: "systems", col: 1 },
+      { id: "s1-web-u2", shortLabel: "Git, Tools & Deploy", track: "systems", col: 1 },
+
+      // Column 2: Sem II entry & bridge
+      { id: "s2-py-u1", shortLabel: "Python Data Types & I/O", track: "programming", col: 2 },
+      { id: "s2-py-u2", shortLabel: "Python Control Flow", track: "programming", col: 2 },
+      { id: "s2-mfcs-u1", shortLabel: "Relations & Functions", track: "math", col: 2 },
+      { id: "s2-mfcs-u2", shortLabel: "Set Theory & Fuzzy Logic", track: "math", col: 2 },
+      { id: "s2-cao-u1", shortLabel: "CPU Functional Blocks", track: "systems", col: 2 },
+      { id: "s2-cao-u2", shortLabel: "ALU & Arithmetic", track: "systems", col: 2 },
+      { id: "s2-phy-u3", shortLabel: "Semiconductor Physics", track: "science", col: 2 },
+
+      // Column 3: Sem II advanced topics
+      { id: "s2-py-u3", shortLabel: "Python Functions & Lists", track: "programming", col: 3 },
+      { id: "s2-py-u4", shortLabel: "Tuples, Sets & Dicts", track: "programming", col: 3 },
+      { id: "s2-mfcs-u3", shortLabel: "Curve Fitting & Reg.", track: "math", col: 3 },
+      { id: "s2-mfcs-u5", shortLabel: "Combinatorics & Rec.", track: "math", col: 3 },
+      { id: "s2-cao-u3", shortLabel: "Cache & Memory Org.", track: "systems", col: 3 },
+      { id: "s2-cao-u4", shortLabel: "I/O & Interrupts", track: "systems", col: 3 },
+      { id: "s2-linux-u1", shortLabel: "Linux & Shell Scripts", track: "systems", col: 3 },
+      { id: "s2-phy-u5", shortLabel: "Nanotechnology", track: "science", col: 3 }
+    ];
+
+    const CONCEPT_GRAPH_EDGES = [
+      ["s1-c-u1", "s1-c-u2"],
+      ["s1-c-u1", "s2-py-u1"],
+      ["s1-c-u2", "s1-c-u3"],
+      ["s1-c-u2", "s2-py-u2"],
+      ["s1-c-u3", "s1-c-u4"],
+      ["s1-c-u3", "s2-py-u3"],
+      ["s1-c-u4", "s2-cao-u3"],
+      ["s1-c-u5", "s2-py-u3"],
+      ["s1-c-u5", "s2-mfcs-u5"],
+      ["s2-py-u1", "s2-py-u2"],
+      ["s2-py-u2", "s2-py-u3"],
+      ["s2-py-u3", "s2-py-u4"],
+      ["s1-alg-u1", "s1-alg-u2"],
+      ["s1-alg-u1", "s2-mfcs-u3"],
+      ["s1-alg-u2", "s2-mfcs-u1"],
+      ["s1-alg-u5", "s2-mfcs-u5"],
+      ["s2-mfcs-u1", "s2-mfcs-u2"],
+      ["s1-bee-u2", "s2-cao-u1"],
+      ["s1-bee-u2", "s2-cao-u2"],
+      ["s1-bee-u3", "s2-cao-u4"],
+      ["s2-cao-u1", "s2-cao-u3"],
+      ["s2-cao-u1", "s2-cao-u4"],
+      ["s1-web-u2", "s2-linux-u1"],
+      ["s1-bee-u1", "s2-phy-u3"],
+      ["s1-chem-u3", "s2-phy-u5"]
+    ];
+
+    let graphTrack = "all";
+    let graphSearchQuery = "";
+    let selectedGraphNode = null;
+    let hoveredGraphNode = null;
+    let graphRenderCache = null;
+
+    function buildDependencyGraph(nodes, edges) {
+      const nodeMap = new Map();
+      nodes.forEach(n => {
+        if (n && n.id) nodeMap.set(n.id, n);
+      });
+
+      const prereqMap = new Map();
+      const dependentMap = new Map();
+      nodeMap.forEach((_, id) => {
+        prereqMap.set(id, []);
+        dependentMap.set(id, []);
+      });
+
+      const validEdges = [];
+      edges.forEach(edge => {
+        if (!Array.isArray(edge) || edge.length < 2) return;
+        const [fromId, toId] = edge;
+        if (!fromId || !toId || fromId === toId) return;
+        if (!nodeMap.has(fromId) || !nodeMap.has(toId)) return;
+        validEdges.push([fromId, toId]);
+        prereqMap.get(toId).push(fromId);
+        dependentMap.get(fromId).push(toId);
+      });
+
+      function getRelatedNodes(startId, adjMap) {
+        const visited = new Set();
+        if (!nodeMap.has(startId)) return visited;
+        const queue = [...(adjMap.get(startId) || [])];
+        while (queue.length) {
+          const cur = queue.shift();
+          if (cur === startId || visited.has(cur)) continue;
+          visited.add(cur);
+          (adjMap.get(cur) || []).forEach(next => {
+            if (!visited.has(next) && next !== startId) queue.push(next);
+          });
+        }
+        return visited;
+      }
+
+      return { nodeMap, validEdges, prereqMap, dependentMap, getRelatedNodes };
+    }
+
+    function getGraphNodeStyle(nodeId, focusId, prereqs, dependents, matchesSearch) {
+      const isDone = progressState[nodeId] === "completed";
+      if (focusId) {
+        if (nodeId === focusId) {
+          return { fill: "#1C1917", stroke: "#D97706", strokeWidth: 2.5, titleColor: "#FFFFFF", metaColor: "#FDE68A", dotColor: isDone ? "#10B981" : "#F59E0B", opacity: 1 };
+        }
+        if (prereqs.has(nodeId)) {
+          return { fill: "#FEF3C7", stroke: "#D97706", strokeWidth: 2, titleColor: "#1C1917", metaColor: "#B45309", dotColor: isDone ? "#10B981" : "#D97706", opacity: 1 };
+        }
+        if (dependents.has(nodeId)) {
+          return { fill: "#EFF6FF", stroke: "#2563EB", strokeWidth: 2, titleColor: "#1C1917", metaColor: "#1D4ED8", dotColor: isDone ? "#10B981" : "#2563EB", opacity: 1 };
+        }
+        return {
+          fill: isDone ? "#ECFDF5" : "#FFFFFF",
+          stroke: isDone ? "#10B981" : "#E7E5E4",
+          strokeWidth: 1.5,
+          titleColor: "#1C1917",
+          metaColor: "#57534E",
+          dotColor: isDone ? "#10B981" : "#D6D3D1",
+          opacity: 0.24
+        };
+      }
+      return {
+        fill: isDone ? "#ECFDF5" : "#FFFFFF",
+        stroke: matchesSearch === false ? "#E7E5E4" : (isDone ? "#10B981" : "#E7E5E4"),
+        strokeWidth: matchesSearch === true ? 2.2 : 1.5,
+        titleColor: "#1C1917",
+        metaColor: "#57534E",
+        dotColor: isDone ? "#10B981" : "#D6D3D1",
+        opacity: matchesSearch === false ? 0.25 : 1
+      };
+    }
+
+    function updateGraphHighlights() {
+      if (!graphRenderCache) return;
+      const { graph, visibleIds, searchMatches } = graphRenderCache;
+      const focusId = hoveredGraphNode || selectedGraphNode;
+      const prereqs = focusId ? graph.getRelatedNodes(focusId, graph.prereqMap) : new Set();
+      const dependents = focusId ? graph.getRelatedNodes(focusId, graph.dependentMap) : new Set();
+
+      document.querySelectorAll("#conceptGraphSvg g.graph-node").forEach(el => {
+        const id = el.dataset.nodeId;
+        const matchFlag = graphSearchQuery ? searchMatches.has(id) : null;
+        const st = getGraphNodeStyle(id, focusId, prereqs, dependents, matchFlag);
+        el.setAttribute("opacity", st.opacity);
+        const rect = el.querySelector(".node-box");
+        const dot = el.querySelector(".node-dot");
+        const title = el.querySelector(".node-title");
+        const meta = el.querySelector(".node-meta");
+        if (rect) {
+          rect.setAttribute("fill", st.fill);
+          rect.setAttribute("stroke", st.stroke);
+          rect.setAttribute("stroke-width", st.strokeWidth);
+        }
+        if (dot) dot.setAttribute("fill", st.dotColor);
+        if (title) title.setAttribute("fill", st.titleColor);
+        if (meta) meta.setAttribute("fill", st.metaColor);
+      });
+
+      document.querySelectorAll("#conceptGraphSvg path.graph-edge").forEach(path => {
+        const from = path.dataset.from;
+        const to = path.dataset.to;
+        if (!focusId) {
+          const dim = graphSearchQuery && !searchMatches.has(from) && !searchMatches.has(to);
+          path.setAttribute("stroke", "#D6D3D1");
+          path.setAttribute("stroke-width", "1.75");
+          path.setAttribute("opacity", dim ? "0.2" : "0.9");
+          path.setAttribute("marker-end", "url(#arrowDefault)");
+          return;
+        }
+        const isPrereqEdge = (to === focusId || prereqs.has(to)) && prereqs.has(from);
+        const isDownstreamEdge = (from === focusId || dependents.has(from)) && dependents.has(to);
+        if (isPrereqEdge) {
+          path.setAttribute("stroke", "#D97706");
+          path.setAttribute("stroke-width", "2.4");
+          path.setAttribute("opacity", "1");
+          path.setAttribute("marker-end", "url(#arrowPrereq)");
+        } else if (isDownstreamEdge) {
+          path.setAttribute("stroke", "#2563EB");
+          path.setAttribute("stroke-width", "2.4");
+          path.setAttribute("opacity", "1");
+          path.setAttribute("marker-end", "url(#arrowDownstream)");
+        } else {
+          path.setAttribute("stroke", "#E7E5E4");
+          path.setAttribute("stroke-width", "1.5");
+          path.setAttribute("opacity", "0.2");
+          path.setAttribute("marker-end", "url(#arrowDefault)");
+        }
+      });
+
+      renderGraphInspector(focusId, prereqs, dependents, visibleIds);
+    }
+
+    function renderGraphInspector(focusId, prereqs, dependents, visibleIds) {
+      const box = document.getElementById("graphInspector");
+      const clearBtn = document.getElementById("btnClearGraphSelect");
+      if (clearBtn) clearBtn.classList.toggle("hidden", !selectedGraphNode);
+      if (!focusId) {
+        box.innerHTML = `<p class="text-xs sm:text-sm text-stoneMuted">Click or hover any unit node above to inspect its prerequisites, downstream Semester II topics, and completion status.</p>`;
+        return;
+      }
+
+      const unitMap = Object.fromEntries(getAllUnits().map(u => [u.id, u]));
+      const nodeMeta = CONCEPT_GRAPH_NODES.find(n => n.id === focusId);
+      const unit = unitMap[focusId];
+      if (!unit || !nodeMeta) return;
+
+      const isDone = progressState[focusId] === "completed";
+      const makeChips = (idSet, emptyText, chipStyle) => {
+        const ids = Array.from(idSet).filter(id => visibleIds.has(id) || graphTrack === "all");
+        if (!ids.length) return `<span class="text-xs text-stoneMuted italic">${emptyText}</span>`;
+        return ids.map(id => {
+          const n = CONCEPT_GRAPH_NODES.find(item => item.id === id);
+          const u = unitMap[id];
+          const label = n ? n.shortLabel : (u ? u.title : id);
+          return `<button type="button" onclick="focusGraphNode('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${chipStyle}">${label}</button>`;
+        }).join("");
+      };
+
+      box.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-amberSoft text-amberDeep border border-amberLight">${unit.courseCode}</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-cream border border-warmBorder text-stoneMuted">${unit.sem}</span>
+              ${getStatusBadge(progressState[focusId] || "none")}
+            </div>
+            <h3 class="font-serif text-lg sm:text-xl font-semibold text-charcoal">${unit.courseName} — ${unit.title}</h3>
+            <p class="text-xs text-stoneMuted mt-1 leading-relaxed">${unit.topics}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="quickToggleComplete('${focusId}')" class="px-3 py-1.5 rounded-xl text-xs font-medium transition ${isDone ? 'bg-emerald-600 text-white' : 'bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight'}">
+              ${isDone ? "✓ Completed" : "Mark Complete"}
+            </button>
+            <button type="button" onclick="openNotesDrawer('${focusId}', '${unit.courseCode.replace(/'/g, "\\'")}', '${unit.title.replace(/'/g, "\\'")}', '${unit.topics.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-warmBorder hover:border-amberMid transition">
+              ${notesState[focusId] ? "Edit Note & AI" : "+ Add Note / AI"}
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-warmBorder">
+          <div>
+            <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amberDeep mb-2">Prerequisites (Learn First)</p>
+            <div class="flex flex-wrap gap-1.5">${makeChips(prereqs, "Foundational Sem I topic (no prerequisites)", "bg-amberSoft/70 text-amberDeep border-amberLight hover:bg-amberSoft")}</div>
+          </div>
+          <div>
+            <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-blue-700 mb-2">Unlocks (Downstream Topics)</p>
+            <div class="flex flex-wrap gap-1.5">${makeChips(dependents, "Terminal topic in this track", "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.focusGraphNode = function(nodeId) {
+      const target = CONCEPT_GRAPH_NODES.find(n => n.id === nodeId);
+      if (target && graphTrack !== "all" && target.track !== graphTrack) {
+        graphTrack = "all";
+        document.querySelectorAll(".graph-track-btn").forEach(b => {
+          const isAll = b.dataset.track === "all";
+          b.className = isAll
+            ? "graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight transition"
+            : "graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition";
+        });
+      }
+      selectedGraphNode = nodeId;
+      hoveredGraphNode = null;
+      renderConceptGraph();
+    };
+
+    function renderConceptGraph() {
+      const svg = document.getElementById("conceptGraphSvg");
+      if (!svg) return;
+
+      const unitMap = Object.fromEntries(getAllUnits().map(u => [u.id, u]));
+      const visibleNodes = CONCEPT_GRAPH_NODES.filter(n => graphTrack === "all" || n.track === graphTrack);
+      const visibleIds = new Set(visibleNodes.map(n => n.id));
+      const graph = buildDependencyGraph(visibleNodes, CONCEPT_GRAPH_EDGES);
+
+      const q = graphSearchQuery.toLowerCase();
+      const searchMatches = new Set();
+      if (q) {
+        visibleNodes.forEach(n => {
+          const u = unitMap[n.id];
+          const text = [n.shortLabel, u?.courseCode, u?.courseName, u?.title, u?.topics].join(" ").toLowerCase();
+          if (text.includes(q)) searchMatches.add(n.id);
+        });
+      }
+
+      const cols = [[], [], [], []];
+      visibleNodes.forEach(n => cols[n.col].push(n));
+      const maxRows = Math.max(1, ...cols.map(c => c.length));
+
+      const nodeW = 190;
+      const nodeH = 56;
+      const rowGap = 18;
+      const topPad = 46;
+      const bottomPad = 24;
+      const colX = [24, 244, 464, 684];
+      const svgW = 898;
+      const svgH = Math.max(300, topPad + maxRows * (nodeH + rowGap) + bottomPad);
+
+      const positions = new Map();
+      cols.forEach((colNodes, cIdx) => {
+        const colHeight = colNodes.length * nodeH + Math.max(0, colNodes.length - 1) * rowGap;
+        const startY = topPad + Math.max(0, Math.floor((svgH - topPad - bottomPad - colHeight) / 2));
+        colNodes.forEach((n, rIdx) => {
+          positions.set(n.id, { x: colX[cIdx], y: startY + rIdx * (nodeH + rowGap) });
+        });
+      });
+
+      const colHeaders = [
+        { x: colX[0] + nodeW / 2, label: "SEM I · FOUNDATIONS" },
+        { x: colX[1] + nodeW / 2, label: "SEM I · CORE" },
+        { x: colX[2] + nodeW / 2, label: "SEM II · BRIDGE" },
+        { x: colX[3] + nodeW / 2, label: "SEM II · ADVANCED" }
+      ];
+
+      const defs = `
+        <defs>
+          <marker id="arrowDefault" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#D6D3D1" />
+          </marker>
+          <marker id="arrowPrereq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#D97706" />
+          </marker>
+          <marker id="arrowDownstream" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563EB" />
+          </marker>
+        </defs>
+      `;
+
+      const headersMarkup = colHeaders.map(h => `
+        <text x="${h.x}" y="24" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" letter-spacing="0.06em">${h.label}</text>
+      `).join("");
+
+      const dividerX = (colX[1] + nodeW + colX[2]) / 2;
+      const dividerMarkup = `<line x1="${dividerX}" y1="14" x2="${dividerX}" y2="${svgH - 14}" stroke="#E7E5E4" stroke-width="1" stroke-dasharray="4 4" />`;
+
+      const edgesMarkup = graph.validEdges.map(([fromId, toId]) => {
+        const p1 = positions.get(fromId);
+        const p2 = positions.get(toId);
+        if (!p1 || !p2) return "";
+        const x1 = p1.x + nodeW;
+        const y1 = p1.y + nodeH / 2;
+        const x2 = p2.x - 4;
+        const y2 = p2.y + nodeH / 2;
+        const dx = Math.max(36, Math.abs(x2 - x1) * 0.45);
+        const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        return `<path class="graph-edge" data-from="${fromId}" data-to="${toId}" d="${d}" fill="none" stroke="#D6D3D1" stroke-width="1.75" marker-end="url(#arrowDefault)" style="transition: opacity 0.15s ease, stroke 0.15s ease;" />`;
+      }).join("");
+
+      const nodesMarkup = visibleNodes.map(n => {
+        const pos = positions.get(n.id);
+        const u = unitMap[n.id];
+        const code = u ? u.courseCode.split(" / ")[0] : n.id;
+        const semTag = n.id.startsWith("s1-") ? "Sem I" : "Sem II";
+        return `
+          <g class="graph-node" data-node-id="${n.id}" transform="translate(${pos.x}, ${pos.y})" style="cursor: pointer; transition: opacity 0.15s ease;">
+            <rect class="node-box" width="${nodeW}" height="${nodeH}" rx="12" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="1.5" />
+            <circle class="node-dot" cx="15" cy="18" r="4" fill="#D6D3D1" />
+            <text class="node-meta" x="26" y="21" fill="#57534E" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${code} · ${semTag}</text>
+            <text class="node-title" x="14" y="40" fill="#1C1917" font-family="Inter, sans-serif" font-size="12" font-weight="600">${n.shortLabel}</text>
+          </g>
+        `;
+      }).join("");
+
+      svg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
+      svg.innerHTML = `${defs}${dividerMarkup}${headersMarkup}<g>${edgesMarkup}</g><g>${nodesMarkup}</g>`;
+
+      if (selectedGraphNode && !visibleIds.has(selectedGraphNode)) {
+        selectedGraphNode = null;
+      }
+      graphRenderCache = { graph, visibleIds, searchMatches };
+
+      svg.querySelectorAll("g.graph-node").forEach(el => {
+        const id = el.dataset.nodeId;
+        el.addEventListener("mouseenter", () => {
+          hoveredGraphNode = id;
+          updateGraphHighlights();
+        });
+        el.addEventListener("mouseleave", () => {
+          hoveredGraphNode = null;
+          updateGraphHighlights();
+        });
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedGraphNode = selectedGraphNode === id ? null : id;
+          updateGraphHighlights();
+        });
+      });
+
+      svg.onclick = () => {
+        if (selectedGraphNode) {
+          selectedGraphNode = null;
+          updateGraphHighlights();
+        }
+      };
+
+      updateGraphHighlights();
+    }
+
+    document.querySelectorAll(".graph-track-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        graphTrack = btn.dataset.track;
+        document.querySelectorAll(".graph-track-btn").forEach(b => {
+          b.className = "graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition";
+        });
+        btn.className = "graph-track-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight transition";
+        renderConceptGraph();
+      });
+    });
+
+    document.getElementById("graphSearch").addEventListener("input", (e) => {
+      graphSearchQuery = e.target.value.trim();
+      updateGraphHighlights();
+      if (graphRenderCache) {
+        const unitMap = Object.fromEntries(getAllUnits().map(u => [u.id, u]));
+        const q = graphSearchQuery.toLowerCase();
+        const matches = new Set();
+        if (q) {
+          graphRenderCache.visibleIds.forEach(id => {
+            const n = CONCEPT_GRAPH_NODES.find(item => item.id === id);
+            const u = unitMap[id];
+            const text = [n?.shortLabel, u?.courseCode, u?.courseName, u?.title, u?.topics].join(" ").toLowerCase();
+            if (text.includes(q)) matches.add(id);
+          });
+        }
+        graphRenderCache.searchMatches = matches;
+        updateGraphHighlights();
+      }
+    });
+
+    document.getElementById("btnClearGraphSelect").addEventListener("click", () => {
+      selectedGraphNode = null;
+      hoveredGraphNode = null;
+      updateGraphHighlights();
+    });
 
     // --- SIM 14: C Pointer & Memory Address Visualizer ---
     let ptrArr = [10, 25, 42, 7, 99, 18];
