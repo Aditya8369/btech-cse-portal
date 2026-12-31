@@ -139,6 +139,7 @@
     canvas.sim-canvas {
       display: block;
       width: 100%;
+      max-width: 100%;
       height: auto;
       border-radius: 0.75rem;
       background: #FFFDF8;
@@ -384,7 +385,7 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-            <div class="bg-cream rounded-xl p-6 border border-warmBorder flex flex-col items-center">
+            <div class="bg-cream rounded-xl p-4 sm:p-6 border border-warmBorder flex flex-col items-center min-w-0">
               <div class="flex items-center gap-6 mb-5">
                 <button id="toggleA" class="px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">A = 0</button>
                 <button id="toggleB" class="px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">B = 0</button>
@@ -1904,6 +1905,7 @@
           b.classList.add("bg-amberSoft", "text-amberDeep");
           b.classList.remove("text-stoneMuted");
         });
+        stopAllSimTimers();
         document.getElementById("view-syllabus").classList.toggle("hidden", view !== "syllabus");
         document.getElementById("view-animations").classList.toggle("hidden", view !== "animations");
         document.getElementById("view-graph").classList.toggle("hidden", view !== "graph");
@@ -1946,8 +1948,39 @@
 
     // ======================= VISUAL ANIMATIONS LAB =======================
     let activeSim = "algo";
+    function fitCanvas(canvas, logicalW, logicalH) {
+      const cssW = canvas.clientWidth || logicalW;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssH = Math.round(cssW * (logicalH / logicalW));
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(canvas.width / logicalW, 0, 0, canvas.height / logicalH, 0, 0);
+      ctx.clearRect(0, 0, logicalW, logicalH);
+      return { ctx, w: logicalW, h: logicalH };
+    }
+
+    function stopAllSimTimers() {
+      if (typeof algoTimer !== "undefined" && algoTimer) {
+        clearInterval(algoTimer);
+        algoTimer = null;
+        algoHighlight = [];
+      }
+      if (typeof cpuTimer !== "undefined" && cpuTimer) {
+        clearInterval(cpuTimer);
+        cpuTimer = null;
+      }
+      if (typeof stopRecPlay === "function") {
+        stopRecPlay();
+      }
+    }
+
     function selectSimTab(simId) {
-      if (typeof stopRecPlay === "function" && simId !== "recursion") stopRecPlay();
+      stopAllSimTimers();
       activeSim = simId;
       document.querySelectorAll(".sim-tab").forEach(b => {
         const isActive = b.dataset.sim === simId;
@@ -1988,9 +2021,21 @@
       if (activeSim === "chem") drawChem();
       if (activeSim === "fuzzy") drawFuzzy();
       if (activeSim === "python") drawPySlice();
+      if (activeSim === "web") updateFlex();
       if (activeSim === "recursion") drawRecursion();
       if (activeSim === "pointers") drawPointers();
     }
+
+    let resizeRaf = null;
+    window.addEventListener("resize", () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        const viewAnim = document.getElementById("view-animations");
+        if (viewAnim && !viewAnim.classList.contains("hidden")) {
+          initActiveSim();
+        }
+      });
+    });
 
     // --- SIM 6: Beer-Lambert Law ---
     function drawChem() {
@@ -2006,8 +2051,7 @@
       document.getElementById("outTrans").textContent = T.toFixed(1) + "%";
 
       const c = document.getElementById("canvasChem");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
+      const { ctx } = fitCanvas(c, 900, 220);
       // Light source
       ctx.fillStyle = "#FEF3C7"; ctx.fillRect(40, 70, 80, 80);
       ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2; ctx.strokeRect(40, 70, 80, 80);
@@ -2071,14 +2115,13 @@
       document.getElementById("valFc").textContent = cVal;
 
       const cv = document.getElementById("canvasFuzzy");
-      const ctx = cv.getContext("2d");
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      const pad = 45, w = cv.width - pad * 2, h = cv.height - 60;
+      const { ctx, w: cw, h: ch } = fitCanvas(cv, 900, 220);
+      const pad = 45, w = cw - pad * 2, h = ch - 60;
       const sx = (x) => pad + (x / 10) * w;
       const sy = (y) => 180 - y * h;
 
       ctx.strokeStyle = "#E7E5E4"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(pad, 180); ctx.lineTo(cv.width - pad, 180); ctx.moveTo(pad, 20); ctx.lineTo(pad, 180); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, 180); ctx.lineTo(cw - pad, 180); ctx.moveTo(pad, 20); ctx.lineTo(pad, 180); ctx.stroke();
 
       ctx.fillStyle = "rgba(253, 230, 138, 0.55)";
       ctx.strokeStyle = "#D97706"; ctx.lineWidth = 3;
@@ -2162,17 +2205,16 @@
     function drawAlgo() {
       const c = document.getElementById("canvasAlgo");
       if (!c) return;
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
+      const { ctx, w, h: ch } = fitCanvas(c, 900, 280);
       const padX = 40;
       const gap = 12;
-      const barW = (c.width - padX * 2 - gap * (algoArr.length - 1)) / algoArr.length;
+      const barW = (w - padX * 2 - gap * (algoArr.length - 1)) / algoArr.length;
       const maxVal = Math.max(...algoArr, 90);
 
       algoArr.forEach((val, idx) => {
-        const h = (val / maxVal) * (c.height - 70);
+        const h = (val / maxVal) * (ch - 70);
         const x = padX + idx * (barW + gap);
-        const y = c.height - 35 - h;
+        const y = ch - 35 - h;
 
         let fill = "#FDE68A";
         let stroke = "#D97706";
@@ -2206,12 +2248,12 @@
 
         ctx.fillStyle = "#57534E";
         ctx.font = "11px JetBrains Mono";
-        ctx.fillText(`[${idx}]`, x + barW / 2, c.height - 14);
+        ctx.fillText(`[${idx}]`, x + barW / 2, ch - 14);
       });
     }
 
     document.getElementById("btnResetAlgo").addEventListener("click", () => {
-      clearInterval(algoTimer);
+      stopAllSimTimers();
       algoArr = Array.from({ length: 10 }, () => Math.floor(Math.random() * 80) + 10);
       algoArr[3] = 42;
       algoHighlight = [];
@@ -2224,7 +2266,7 @@
     });
 
     document.getElementById("btnBubbleSort").addEventListener("click", () => {
-      clearInterval(algoTimer);
+      stopAllSimTimers();
       algoFound = -1;
       algoMinIdx = -1;
       algoSortedIndices = [];
@@ -2338,7 +2380,7 @@
     });
 
     document.getElementById("btnBinarySearch").addEventListener("click", () => {
-      clearInterval(algoTimer);
+      stopAllSimTimers();
       algoArr.sort((a, b) => a - b);
       const target = Number(document.getElementById("searchTargetInput").value);
       let lo = 0, hi = algoArr.length - 1;
@@ -2387,8 +2429,7 @@
       const gate = document.getElementById("gateSelect").value;
       const out = evalGate(gate, inputA, inputB);
       const c = document.getElementById("canvasLogic");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
+      const { ctx } = fitCanvas(c, 420, 190);
 
       // Wires
       ctx.lineWidth = 3;
@@ -2479,14 +2520,13 @@
         : "px-3 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200";
 
       const c = document.getElementById("canvasFiber");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
+      const { ctx, w } = fitCanvas(c, 900, 260);
 
       // Cladding & Core
-      ctx.fillStyle = "#F5F5F4"; ctx.fillRect(0, 30, c.width, 200);
-      ctx.fillStyle = "#FEF3C7"; ctx.fillRect(0, 75, c.width, 110);
+      ctx.fillStyle = "#F5F5F4"; ctx.fillRect(0, 30, w, 200);
+      ctx.fillStyle = "#FEF3C7"; ctx.fillRect(0, 75, w, 110);
       ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, 75); ctx.lineTo(c.width, 75); ctx.moveTo(0, 185); ctx.lineTo(c.width, 185); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 75); ctx.lineTo(w, 75); ctx.moveTo(0, 185); ctx.lineTo(w, 185); ctx.stroke();
 
       ctx.fillStyle = "#57534E"; ctx.font = "11px JetBrains Mono";
       ctx.fillText(`Cladding (n₂ = ${safeN2.toFixed(2)})`, 14, 58);
@@ -2501,7 +2541,7 @@
       let x = 20 + stepX, y = 75, up = false;
       ctx.lineTo(x, y);
       if (isTIR) {
-        while (x < c.width) {
+        while (x < w) {
           x += stepX * 2;
           y = up ? 75 : 185;
           ctx.lineTo(x, y);
@@ -2528,8 +2568,7 @@
 
     function drawCpu() {
       const c = document.getElementById("canvasCpu");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
+      const { ctx } = fitCanvas(c, 900, 280);
 
       const boxes = [
         { x: 60, y: 90, w: 160, h: 100, label: "1. FETCH", sub: "PC → IR" },
@@ -2560,12 +2599,13 @@
     }
 
     document.getElementById("btnStepCpu").addEventListener("click", () => {
+      stopAllSimTimers();
       cpuIdx = (cpuIdx + 1) % cpuStages.length;
       document.getElementById("cpuStatus").innerHTML = `<strong>${cpuStages[cpuIdx].name}:</strong> ${cpuStages[cpuIdx].desc}`;
       drawCpu();
     });
     document.getElementById("btnAutoCpu").addEventListener("click", () => {
-      clearInterval(cpuTimer);
+      stopAllSimTimers();
       cpuTimer = setInterval(() => {
         cpuIdx = (cpuIdx + 1) % cpuStages.length;
         document.getElementById("cpuStatus").innerHTML = `<strong>${cpuStages[cpuIdx].name}:</strong> ${cpuStages[cpuIdx].desc}`;
@@ -2573,7 +2613,7 @@
       }, 1100);
     });
     document.getElementById("btnResetCpu").addEventListener("click", () => {
-      clearInterval(cpuTimer);
+      stopAllSimTimers();
       cpuIdx = -1;
       document.getElementById("cpuStatus").textContent = "Stage: Idle — Click Step Cycle or Auto Play.";
       drawCpu();
@@ -2596,13 +2636,12 @@
         : "Complex";
 
       const cv = document.getElementById("canvasMatrix");
-      const ctx = cv.getContext("2d");
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      const ox = cv.width / 2, oy = cv.height / 2, s = 45;
+      const { ctx, w, h } = fitCanvas(cv, 580, 300);
+      const ox = w / 2, oy = h / 2, s = 45;
 
       // Grid axes
       ctx.strokeStyle = "#E7E5E4"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(cv.width, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, cv.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
 
       // Unit square (dashed)
       ctx.strokeStyle = "#A8A29E"; ctx.setLineDash([4, 4]);
@@ -2795,34 +2834,33 @@
 
       const cv = document.getElementById("canvasRecursion");
       if (!cv) return;
-      const ctx = cv.getContext("2d");
-      ctx.clearRect(0, 0, cv.width, cv.height);
+      const { ctx, w, h } = fitCanvas(cv, 600, 320);
 
       ctx.strokeStyle = "#E7E5E4";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(40, cv.height - 26);
-      ctx.lineTo(cv.width - 40, cv.height - 26);
+      ctx.moveTo(40, h - 26);
+      ctx.lineTo(w - 40, h - 26);
       ctx.stroke();
 
       ctx.fillStyle = "#57534E";
       ctx.font = "11px JetBrains Mono";
       ctx.textAlign = "center";
-      ctx.fillText("Call Stack (bottom → top)", cv.width / 2, cv.height - 9);
+      ctx.fillText("Call Stack (bottom → top)", w / 2, h - 9);
 
       if (!st.stack.length) {
         ctx.fillStyle = "#A8A29E";
         ctx.font = "13px Inter";
-        ctx.fillText("Stack is empty", cv.width / 2, cv.height / 2);
+        ctx.fillText("Stack is empty", w / 2, h / 2);
         return;
       }
 
       const frameH = 34;
       const gap = 6;
-      const frameW = cv.width - 140;
+      const frameW = w - 140;
       const startX = 70;
       st.stack.forEach((frame, idx) => {
-        const y = cv.height - 34 - (idx + 1) * frameH - idx * gap;
+        const y = h - 34 - (idx + 1) * frameH - idx * gap;
         const isTop = idx === st.stack.length - 1;
         if (frame.tone === "base") {
           ctx.fillStyle = "#ECFDF5";
