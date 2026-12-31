@@ -359,6 +359,29 @@
         </div>
       </div>
 
+      <!-- Subject-Wise Study Progress Breakdown -->
+      <div id="subjectProgressSection" class="bg-white rounded-2xl border border-warmBorder shadow-sm p-4 sm:p-5 mb-8 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-lg sm:text-xl font-semibold text-charcoal">Subject-Wise Progress</h2>
+            <p class="text-xs text-stoneMuted mt-0.5">Spot which subjects need attention before CIE &amp; SEE exams. Click any subject to jump to it.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <div class="inline-flex items-center p-0.5 rounded-xl bg-cream border border-warmBorder">
+              <button type="button" data-prog-sem="all" class="prog-sem-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep transition">All</button>
+              <button type="button" data-prog-sem="sem1" class="prog-sem-btn px-2.5 py-1 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition">Sem I</button>
+              <button type="button" data-prog-sem="sem2" class="prog-sem-btn px-2.5 py-1 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition">Sem II</button>
+            </div>
+            <button type="button" id="toggleProgressBreakdownBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-cream border border-warmBorder text-stoneMuted hover:text-charcoal hover:border-amberMid transition">
+              Hide
+            </button>
+          </div>
+        </div>
+        <div id="subjectProgressBody" class="mt-4 pt-4 border-t border-warmBorder">
+          <div id="subjectProgressGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+        </div>
+      </div>
+
       <!-- Semester Switcher Bar -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 no-print">
         <div class="inline-flex items-center p-1 rounded-xl bg-white border border-warmBorder shadow-sm self-start">
@@ -1636,6 +1659,136 @@
       return list;
     }
 
+    let progressBreakdownSem = "all";
+    let progressBreakdownOpen = true;
+
+    function computeSubjectProgress(semKey, state = progressState) {
+      const sem = SYLLABUS[semKey];
+      if (!sem || !Array.isArray(sem.courses)) return [];
+      const safeState = state || {};
+      return sem.courses.map(course => {
+        const units = Array.isArray(course.units) ? course.units : [];
+        const total = units.length;
+        let completed = 0;
+        let inProgress = 0;
+        let revision = 0;
+        units.forEach(u => {
+          const st = safeState[u.id];
+          if (st === "completed") completed++;
+          else if (st === "in-progress") inProgress++;
+          else if (st === "revision") revision++;
+        });
+        const pct = total ? Math.round((completed / total) * 100) : 0;
+        return {
+          code: course.code,
+          name: course.name,
+          semKey,
+          total,
+          completed,
+          inProgress,
+          revision,
+          pct
+        };
+      });
+    }
+
+    window.jumpToSubjectFromProgress = function(semKey, courseCode) {
+      if (currentSem !== "compare" && currentSem !== semKey) {
+        currentSem = semKey;
+        document.querySelectorAll(".sem-tab").forEach(b => {
+          const isMatch = b.dataset.sem === semKey;
+          b.classList.toggle("bg-amberSoft", isMatch);
+          b.classList.toggle("text-amberDeep", isMatch);
+          b.classList.toggle("text-stoneMuted", !isMatch);
+        });
+      }
+      if (currentCat !== "ALL") {
+        currentCat = "ALL";
+        document.querySelectorAll(".cat-chip").forEach(b => {
+          const isAll = b.dataset.cat === "ALL";
+          b.className = isAll
+            ? "cat-chip px-3 py-1 rounded-full text-xs font-medium bg-charcoal text-white"
+            : "cat-chip px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid";
+        });
+      }
+      renderSyllabus();
+      const targetEl = document.getElementById("syllabusContainer");
+      if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    function renderSubjectProgressBreakdown() {
+      const grid = document.getElementById("subjectProgressGrid");
+      if (!grid) return;
+
+      const semsToShow = progressBreakdownSem === "all" ? ["sem1", "sem2"] : [progressBreakdownSem];
+      grid.className = semsToShow.length === 2
+        ? "grid grid-cols-1 lg:grid-cols-2 gap-6"
+        : "grid grid-cols-1 gap-4";
+
+      grid.innerHTML = semsToShow.map(semKey => {
+        const rows = computeSubjectProgress(semKey);
+        const semCompleted = rows.reduce((sum, r) => sum + r.completed, 0);
+        const semTotal = rows.reduce((sum, r) => sum + r.total, 0);
+        const semPct = semTotal ? Math.round((semCompleted / semTotal) * 100) : 0;
+
+        const rowsHtml = rows.map(r => {
+          const barClass = r.pct === 100
+            ? "bg-emerald-500"
+            : (r.pct > 0 ? "bg-gradient-to-r from-amberMid to-amberDeep" : "bg-transparent");
+          const revBadge = r.revision > 0
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200 shrink-0">↺ ${r.revision} rev</span>`
+            : "";
+          return `
+            <button type="button" onclick="jumpToSubjectFromProgress('${r.semKey}', '${r.code.replace(/'/g, "\\'")}')" class="w-full text-left p-2.5 rounded-xl bg-cream/60 hover:bg-amberSoft/40 border border-warmBorder/80 hover:border-amberMid/60 transition group">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amberSoft text-amberDeep border border-amberLight shrink-0">${r.code.split(" / ")[0]}</span>
+                  <span class="text-xs font-medium text-charcoal truncate group-hover:text-amberDeep transition">${r.name}</span>
+                  ${revBadge}
+                </div>
+                <div class="flex items-center gap-2 shrink-0 font-mono text-[11px]">
+                  <span class="text-stoneMuted">${r.completed}/${r.total}</span>
+                  <span class="font-semibold w-9 text-right ${r.pct === 100 ? 'text-emerald-700' : 'text-amberDeep'}">${r.pct}%</span>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-amberSoft/70 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${barClass}" style="width: ${r.pct}%"></div>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-2.5 min-w-0">
+            <div class="flex items-center justify-between pb-1">
+              <h3 class="font-serif text-base font-semibold text-charcoal">${SYLLABUS[semKey].label}</h3>
+              <span class="text-[11px] font-mono text-stoneMuted">${semCompleted}/${semTotal} units · <strong class="text-amberDeep">${semPct}%</strong></span>
+            </div>
+            <div class="space-y-2">${rowsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".prog-sem-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        progressBreakdownSem = btn.dataset.progSem;
+        document.querySelectorAll(".prog-sem-btn").forEach(b => {
+          b.classList.remove("bg-amberSoft", "text-amberDeep");
+          b.classList.add("text-stoneMuted");
+        });
+        btn.classList.add("bg-amberSoft", "text-amberDeep");
+        btn.classList.remove("text-stoneMuted");
+        renderSubjectProgressBreakdown();
+      });
+    });
+
+    document.getElementById("toggleProgressBreakdownBtn").addEventListener("click", (e) => {
+      progressBreakdownOpen = !progressBreakdownOpen;
+      document.getElementById("subjectProgressBody").classList.toggle("hidden", !progressBreakdownOpen);
+      e.target.textContent = progressBreakdownOpen ? "Hide" : "Show";
+    });
+
     function updateStats() {
       const allUnits = getAllUnits();
       const completed = allUnits.filter(u => progressState[u.id] === "completed").length;
@@ -1644,6 +1797,7 @@
       document.getElementById("statProgressBar").style.width = pct + "%";
       document.getElementById("statProgressText").textContent = `${completed} of ${allUnits.length} units completed`;
       document.getElementById("statNotesCount").textContent = Object.keys(notesState).length;
+      renderSubjectProgressBreakdown();
     }
 
     function getStatusBadge(status) {
