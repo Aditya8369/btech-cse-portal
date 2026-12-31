@@ -1059,19 +1059,19 @@
     let activeUnitId = null;
     let activeUnitMeta = { code: "", title: "", topics: "" };
 
-    // Gemini API helper (uses Vercel serverless /api/ai endpoint)
-    async function callGemini(promptText) {
+    // Gemini API helper (uses Vercel serverless /api/ai endpoint with optional SSE streaming)
+    async function callGemini(promptText, onChunk) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 25000);
       try {
         const res = await fetch("/api/ai", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: promptText }),
+          body: JSON.stringify({ prompt: promptText, stream: Boolean(onChunk) }),
           signal: controller.signal
         });
-        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
           let fallback = "AI assistant is temporarily unavailable. Please try again in a moment.";
           if (res.status === 429 || res.status === 503) {
             fallback = "AI assistant is busy right now. Please try again in a moment.";
@@ -1080,9 +1080,40 @@
           }
           throw new Error(data.error || fallback);
         }
+        const contentType = res.headers.get("content-type") || "";
+        if (onChunk && contentType.includes("text/event-stream") && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let fullText = "";
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const payload = trimmed.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(payload);
+                if (parsed.text) {
+                  fullText += parsed.text;
+                  onChunk(fullText, parsed.text);
+                }
+              } catch {}
+            }
+          }
+          if (!fullText) throw new Error("AI assistant returned an empty response. Please try again.");
+          return fullText;
+        }
+        const data = await res.json().catch(() => ({}));
         if (!data.text) {
           throw new Error("AI assistant returned an empty response. Please try again.");
         }
+        if (onChunk) onChunk(data.text, data.text);
         return data.text;
       } catch (err) {
         if (err && err.name === "AbortError") {
@@ -1390,8 +1421,12 @@
         } else if (kind === "quiz") {
           prompt = `Create 5 quick MCQs or Viva questions with answers for ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
         }
-        const reply = await callGemini(prompt);
-        ta.value = ta.value ? `${ta.value}\n\n---\n\n${reply}` : reply;
+        const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
+        const reply = await callGemini(prompt, (fullText) => {
+          ta.value = prefix + fullText;
+          ta.scrollTop = ta.scrollHeight;
+        });
+        ta.value = prefix + reply;
         showToast("AI content added to note! Click Save Note.");
       } catch (err) {
         const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
@@ -1441,8 +1476,21 @@
       box.scrollTop = box.scrollHeight;
 
       try {
-        const reply = await callGemini(`Student doubt (B.Tech CSE Sem 1/2): ${q}`);
-        document.getElementById(loadingId).outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed">${renderMarkdown(reply)}</div>`;
+        let streamEl = null;
+        const reply = await callGemini(`Student doubt (B.Tech CSE Sem 1/2): ${q}`, (fullText) => {
+          if (!streamEl) {
+            const loader = document.getElementById(loadingId);
+            streamEl = document.createElement("div");
+            streamEl.className = "p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed";
+            if (loader) loader.replaceWith(streamEl);
+            else box.appendChild(streamEl);
+          }
+          streamEl.innerHTML = renderMarkdown(fullText);
+          box.scrollTop = box.scrollHeight;
+        });
+        if (!streamEl) {
+          document.getElementById(loadingId).outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed">${renderMarkdown(reply)}</div>`;
+        }
       } catch (err) {
         const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
         const safeMsg = msg.replace(/&/g, "&amp;").replace(/</g, "&lt;");

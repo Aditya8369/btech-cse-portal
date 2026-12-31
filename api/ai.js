@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt } = req.body || {};
+    const { prompt, stream = false } = req.body || {};
     if (typeof prompt !== "string" || !prompt.trim()) {
       return res.status(400).json({ error: "Please enter a question or prompt." });
     }
@@ -33,7 +33,8 @@ export default async function handler(req, res) {
     let lastStatus = 500;
 
     for (const model of models) {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const endpoint = stream ? "streamGenerateContent?alt=sse&" : "generateContent?";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:${endpoint}key=${apiKey}`;
 
       // Retry up to 2 times on temporary 503/429 spikes
       for (let attempt = 1; attempt <= 2; attempt++) {
@@ -58,6 +59,41 @@ export default async function handler(req, res) {
           });
 
           if (response.ok) {
+            if (stream && response.body) {
+              res.writeHead(200, {
+                "Content-Type": "text/event-stream; charset=utf-8",
+                "Cache-Control": "no-cache, no-transform",
+                "Connection": "keep-alive"
+              });
+              const reader = response.body.getReader();
+              const decoder = new TextDecoder();
+              let buffer = "";
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split("\n");
+                buffer = lines.pop() || "";
+                for (const line of lines) {
+                  const trimmed = line.trim();
+                  if (!trimmed.startsWith("data:")) continue;
+                  const payload = trimmed.slice(5).trim();
+                  if (!payload || payload === "[DONE]") continue;
+                  try {
+                    const parsed = JSON.parse(payload);
+                    const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (chunkText) {
+                      res.write(`data: ${JSON.stringify({ text: chunkText, model })}\n\n`);
+                    }
+                  } catch {
+                    // Ignore partial or malformed SSE frames
+                  }
+                }
+              }
+              res.write("data: [DONE]\n\n");
+              return res.end();
+            }
+
             const data = await response.json();
             const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
             return res.status(200).json({ text, model });
