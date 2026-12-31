@@ -819,6 +819,14 @@
             <span>Generating...</span>
           </span>
         </div>
+        <label class="flex items-center gap-2 text-[11px] text-amberDeep">
+          Explanation language
+          <select aria-label="Explanation language" class="ai-language text-[11px] font-medium text-amberDeep bg-white border border-amberLight rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-amberMid">
+            <option value="en">English</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="hi">Hindi</option>
+          </select>
+        </label>
         <div class="flex flex-wrap gap-1.5">
           <button id="btnAiNotes" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amberDeep text-white hover:bg-amber-700 transition">Generate 7-Mark Notes</button>
           <button id="btnAiExplain" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white border border-amberLight text-amberDeep hover:bg-amberSoft transition">Explain Simply</button>
@@ -864,6 +872,11 @@
         <h4 class="font-serif font-semibold text-sm text-charcoal">AI Study Tutor</h4>
         <p class="text-[10px] text-stoneMuted font-mono">Powered by Gemini Flash</p>
       </div>
+      <select aria-label="Explanation language" class="ai-language text-[11px] font-medium text-amberDeep bg-white border border-amberLight rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-amberMid">
+        <option value="en">English</option>
+        <option value="hinglish">Hinglish</option>
+        <option value="hi">Hindi</option>
+      </select>
       <button id="closeAiTutorBtn" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
     </div>
     <div id="aiTutorMessages" class="p-4 h-64 overflow-y-auto space-y-3 text-xs">
@@ -1152,6 +1165,13 @@
     let activeUnitMeta = { code: "", title: "", topics: "" };
 
     // Gemini API helper (uses Vercel serverless /api/ai endpoint with optional SSE streaming)
+    const languageSelectors = document.querySelectorAll(".ai-language");
+    languageSelectors.forEach(selector => {
+      selector.addEventListener("change", () => {
+        languageSelectors.forEach(other => { other.value = selector.value; });
+      });
+    });
+
     async function callGemini(promptText, onChunk) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 25000);
@@ -1159,7 +1179,7 @@
         const res = await fetch("/api/ai", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: promptText, stream: Boolean(onChunk) }),
+          body: JSON.stringify({ prompt: promptText, stream: Boolean(onChunk), language: languageSelectors[0].value }),
           signal: controller.signal
         });
         if (!res.ok) {
