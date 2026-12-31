@@ -329,23 +329,37 @@
 
       <!-- Sim Container -->
       <div class="bg-white rounded-2xl border border-warmBorder p-5 sm:p-6 shadow-sm">
-        <!-- SIM 1: Binary Search & Bubble Sort -->
+        <!-- SIM 1: Search & Sort Visualizer -->
         <div id="sim-algo" class="sim-panel">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h3 class="font-serif text-xl font-semibold">Binary Search & Bubble Sort Visualizer</h3>
+              <h3 class="font-serif text-xl font-semibold">Search & Sort Visualizer</h3>
               <p class="text-xs text-stoneMuted font-mono mt-0.5">Sem I · BCB1T03 Problem Solving using 'C' (Unit III)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnBubbleSort" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition">Run Bubble Sort</button>
+              <button id="btnSelectionSort" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition">Run Selection Sort</button>
+              <button id="btnLinearSearch" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Linear Search (target)</button>
               <button id="btnBinarySearch" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Binary Search (target)</button>
               <button id="btnResetAlgo" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-warmBorder text-charcoal hover:bg-cream transition">New Array</button>
             </div>
           </div>
-          <div class="flex items-center gap-3 mb-3 text-xs">
-            <label class="text-stoneMuted">Search Target:</label>
-            <input id="searchTargetInput" type="number" class="w-20 px-2.5 py-1 rounded-lg border border-warmBorder font-mono text-xs bg-cream" value="42" />
-            <span id="algoStatus" class="text-stoneMuted font-medium ml-2">Ready. Click Bubble Sort or Binary Search.</span>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-stoneMuted">Search Target:</label>
+              <input id="searchTargetInput" type="number" class="w-20 px-2.5 py-1 rounded-lg border border-warmBorder font-mono text-xs bg-cream" value="42" />
+              <span id="algoStatus" class="text-stoneMuted font-medium ml-1">Ready. Choose a sort or search algorithm.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 font-mono text-xs">
+              <span class="text-stoneMuted">Comparisons: <strong id="algoComparisons" class="text-charcoal">0</strong></span>
+              <span class="text-stoneMuted">Swaps: <strong id="algoSwaps" class="text-charcoal">0</strong></span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 mb-2 text-[11px] text-stoneMuted">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#7C3AED] inline-block"></span>Current Min</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#D97706] inline-block"></span>Comparing</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#BAE6FD] border border-[#0284C7] inline-block"></span>Sorted</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#10B981] inline-block"></span>Found</span>
           </div>
           <canvas id="canvasAlgo" class="sim-canvas" width="900" height="280"></canvas>
         </div>
@@ -1891,11 +1905,24 @@
       out.scrollTop = out.scrollHeight;
     });
 
-    // --- SIM 1: Search & Sort (Bubble Sort & Binary Search) ---
+    // --- SIM 1: Search & Sort (Bubble Sort, Selection Sort, Linear Search, Binary Search) ---
     let algoArr = [64, 25, 12, 42, 11, 90, 34, 52, 78, 19];
     let algoHighlight = [];
     let algoFound = -1;
+    let algoMinIdx = -1;
+    let algoSortedIndices = [];
+    let algoComparisons = 0;
+    let algoSwaps = 0;
     let algoTimer = null;
+
+    function updateAlgoCounters(comparisons, swaps) {
+      algoComparisons = comparisons;
+      algoSwaps = swaps;
+      const cmpEl = document.getElementById("algoComparisons");
+      const swpEl = document.getElementById("algoSwaps");
+      if (cmpEl) cmpEl.textContent = algoComparisons;
+      if (swpEl) swpEl.textContent = algoSwaps;
+    }
 
     function drawAlgo() {
       const c = document.getElementById("canvasAlgo");
@@ -1912,15 +1939,28 @@
         const x = padX + idx * (barW + gap);
         const y = c.height - 35 - h;
 
-        if (idx === algoFound) ctx.fillStyle = "#10B981";
-        else if (algoHighlight.includes(idx)) ctx.fillStyle = "#D97706";
-        else ctx.fillStyle = "#FDE68A";
+        let fill = "#FDE68A";
+        let stroke = "#D97706";
+        if (idx === algoFound) {
+          fill = "#10B981";
+          stroke = "#059669";
+        } else if (idx === algoMinIdx) {
+          fill = "#7C3AED";
+          stroke = "#5B21B6";
+        } else if (algoHighlight.includes(idx)) {
+          fill = "#D97706";
+          stroke = "#B45309";
+        } else if (algoSortedIndices.includes(idx)) {
+          fill = "#BAE6FD";
+          stroke = "#0284C7";
+        }
 
+        ctx.fillStyle = fill;
         ctx.beginPath();
         ctx.roundRect(x, y, barW, h, [8, 8, 2, 2]);
         ctx.fill();
 
-        ctx.strokeStyle = idx === algoFound ? "#059669" : "#D97706";
+        ctx.strokeStyle = stroke;
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
@@ -1941,6 +1981,9 @@
       algoArr[3] = 42;
       algoHighlight = [];
       algoFound = -1;
+      algoMinIdx = -1;
+      algoSortedIndices = [];
+      updateAlgoCounters(0, 0);
       document.getElementById("algoStatus").textContent = "Generated new unsorted array.";
       drawAlgo();
     });
@@ -1948,24 +1991,115 @@
     document.getElementById("btnBubbleSort").addEventListener("click", () => {
       clearInterval(algoTimer);
       algoFound = -1;
+      algoMinIdx = -1;
+      algoSortedIndices = [];
+      updateAlgoCounters(0, 0);
       let i = 0, j = 0;
       document.getElementById("algoStatus").textContent = "Running Bubble Sort...";
       algoTimer = setInterval(() => {
         if (i >= algoArr.length - 1) {
           clearInterval(algoTimer);
           algoHighlight = [];
+          algoSortedIndices = algoArr.map((_, idx) => idx);
           document.getElementById("algoStatus").textContent = "Array sorted! Ready for Binary Search.";
           drawAlgo();
           return;
         }
         algoHighlight = [j, j + 1];
+        algoComparisons++;
         if (algoArr[j] > algoArr[j + 1]) {
           [algoArr[j], algoArr[j + 1]] = [algoArr[j + 1], algoArr[j]];
+          algoSwaps++;
         }
+        updateAlgoCounters(algoComparisons, algoSwaps);
         drawAlgo();
         j++;
-        if (j >= algoArr.length - i - 1) { j = 0; i++; }
+        if (j >= algoArr.length - i - 1) {
+          algoSortedIndices.push(algoArr.length - 1 - i);
+          j = 0;
+          i++;
+        }
       }, 220);
+    });
+
+    document.getElementById("btnSelectionSort").addEventListener("click", () => {
+      clearInterval(algoTimer);
+      algoFound = -1;
+      algoSortedIndices = [];
+      updateAlgoCounters(0, 0);
+      let i = 0;
+      let minIdx = 0;
+      let j = 1;
+      algoMinIdx = 0;
+      document.getElementById("algoStatus").textContent = "Running Selection Sort...";
+      algoTimer = setInterval(() => {
+        if (i >= algoArr.length - 1) {
+          clearInterval(algoTimer);
+          algoHighlight = [];
+          algoMinIdx = -1;
+          algoSortedIndices = algoArr.map((_, idx) => idx);
+          document.getElementById("algoStatus").textContent = "Array sorted with Selection Sort!";
+          drawAlgo();
+          return;
+        }
+
+        algoSortedIndices = Array.from({ length: i }, (_, idx) => idx);
+
+        if (j < algoArr.length) {
+          algoHighlight = [j];
+          algoMinIdx = minIdx;
+          algoComparisons++;
+          if (algoArr[j] < algoArr[minIdx]) {
+            minIdx = j;
+            algoMinIdx = minIdx;
+          }
+          updateAlgoCounters(algoComparisons, algoSwaps);
+          drawAlgo();
+          j++;
+        } else {
+          if (minIdx !== i) {
+            [algoArr[i], algoArr[minIdx]] = [algoArr[minIdx], algoArr[i]];
+            algoSwaps++;
+            updateAlgoCounters(algoComparisons, algoSwaps);
+          }
+          i++;
+          minIdx = i;
+          j = i + 1;
+          algoHighlight = [];
+          algoMinIdx = i < algoArr.length - 1 ? minIdx : -1;
+          drawAlgo();
+        }
+      }, 220);
+    });
+
+    document.getElementById("btnLinearSearch").addEventListener("click", () => {
+      clearInterval(algoTimer);
+      const target = Number(document.getElementById("searchTargetInput").value);
+      let i = 0;
+      algoFound = -1;
+      algoMinIdx = -1;
+      algoSortedIndices = [];
+      updateAlgoCounters(0, 0);
+      document.getElementById("algoStatus").textContent = `Running Linear Search for ${target}...`;
+      algoTimer = setInterval(() => {
+        if (i >= algoArr.length) {
+          clearInterval(algoTimer);
+          algoHighlight = [];
+          document.getElementById("algoStatus").textContent = `Target ${target} not found.`;
+          drawAlgo();
+          return;
+        }
+        algoHighlight = [i];
+        algoComparisons++;
+        updateAlgoCounters(algoComparisons, algoSwaps);
+        if (algoArr[i] === target) {
+          algoFound = i;
+          clearInterval(algoTimer);
+          document.getElementById("algoStatus").textContent = `Found ${target} at index [${i}]!`;
+        }
+        drawAlgo();
+        i++;
+      }, 350);
     });
 
     document.getElementById("btnBinarySearch").addEventListener("click", () => {
@@ -1974,6 +2108,9 @@
       const target = Number(document.getElementById("searchTargetInput").value);
       let lo = 0, hi = algoArr.length - 1;
       algoFound = -1;
+      algoMinIdx = -1;
+      algoSortedIndices = algoArr.map((_, idx) => idx);
+      updateAlgoCounters(0, 0);
       document.getElementById("algoStatus").textContent = `Sorted array. Searching for ${target}...`;
       algoTimer = setInterval(() => {
         if (lo > hi) {
@@ -1985,6 +2122,8 @@
         }
         const mid = Math.floor((lo + hi) / 2);
         algoHighlight = [lo, mid, hi];
+        algoComparisons++;
+        updateAlgoCounters(algoComparisons, algoSwaps);
         if (algoArr[mid] === target) {
           algoFound = mid;
           clearInterval(algoTimer);
