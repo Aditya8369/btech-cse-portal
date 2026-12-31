@@ -333,6 +333,7 @@
         <button data-sim="cpu" data-sem="sem2" data-keywords="cao computer architecture organization cpu instruction cycle fetch decode execute cache bcb2t08" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">CPU Cycle & Cache (CAO)</button>
         <button data-sim="linux" data-sem="sem2" data-keywords="linux shell programming terminal commands sec bse2p01" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Linux Terminal (SEC)</button>
         <button data-sim="iks" data-sem="sem2" data-keywords="iks indian knowledge system ancient math aryabhata brahmagupta pingala bhaskara bik2t01" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Ancient Math (IKS)</button>
+        <button data-sim="recursion" data-sem="sem1 sem2" data-keywords="recursion call stack factorial power c python bcb1t03 bcb2t07" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Recursion Call Stack (C/Py)</button>
       </div>
 
       <div id="simEmptyState" class="hidden bg-white rounded-2xl border border-warmBorder p-10 text-center shadow-sm mb-6">
@@ -644,6 +645,47 @@
             </div>
           </div>
         </div>
+
+        <!-- SIM 13: Recursion & Call Stack Visualizer -->
+        <div id="sim-recursion" class="sim-panel hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 class="font-serif text-xl font-semibold">Recursion &amp; Call Stack Visualizer</h3>
+              <p class="text-xs text-stoneMuted font-mono mt-0.5">Sem I · BCB1T03 Problem Solving using 'C' (Unit V) · Sem II · Python (Unit III)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="recFnSelect" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-cream text-xs font-mono font-medium">
+                <option value="factorial">factorial(n)</option>
+                <option value="power">power(2, n)</option>
+              </select>
+              <label class="text-xs text-stoneMuted flex items-center gap-1.5">
+                n:
+                <input id="recNInput" type="number" min="1" max="6" value="4" class="w-14 px-2 py-1 rounded-lg border border-warmBorder bg-cream font-mono text-xs" />
+              </label>
+              <button id="btnRecPlay" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition">Play</button>
+              <button id="btnRecStep" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Step</button>
+              <button id="btnRecReset" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-warmBorder text-charcoal hover:bg-cream transition">Reset</button>
+            </div>
+          </div>
+
+          <div id="recStatus" class="text-xs font-medium text-stoneMuted mb-4 px-3 py-2 rounded-lg bg-cream border border-warmBorder">
+            Click <strong>Play</strong> or <strong>Step</strong> to watch stack frames push down to the base case and unwind back up.
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+            <div class="lg:col-span-1 space-y-3">
+              <div id="recCodeBox" class="bg-charcoal text-stone-200 rounded-xl p-3.5 font-mono text-xs leading-relaxed space-y-1"></div>
+              <div class="bg-cream rounded-xl p-3.5 border border-warmBorder text-xs font-mono space-y-1.5">
+                <div class="flex justify-between"><span class="text-stoneMuted">Stack Depth:</span><strong id="recDepth" class="text-charcoal">0</strong></div>
+                <div class="flex justify-between"><span class="text-stoneMuted">Phase:</span><strong id="recPhase" class="text-amberDeep">Ready</strong></div>
+                <div class="flex justify-between"><span class="text-stoneMuted">Result:</span><strong id="recResult" class="text-emerald-700">--</strong></div>
+              </div>
+            </div>
+            <div class="lg:col-span-2">
+              <canvas id="canvasRecursion" class="sim-canvas" width="600" height="320"></canvas>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -721,13 +763,20 @@
       <div class="p-3.5 rounded-xl bg-amberSoft/60 border border-amberLight space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-amberDeep flex items-center gap-1.5">✨ AI Study Notes Assistant</span>
-          <span id="aiSpinner" class="hidden text-[11px] font-mono text-amberDeep animate-pulse">Generating...</span>
+          <span id="aiSpinner" class="hidden items-center gap-1.5 text-[11px] font-mono text-amberDeep">
+            <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+            </svg>
+            <span>Generating...</span>
+          </span>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button id="btnAiNotes" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amberDeep text-white hover:bg-amber-700 transition">Generate 7-Mark Notes</button>
           <button id="btnAiExplain" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white border border-amberLight text-amberDeep hover:bg-amberSoft transition">Explain Simply</button>
           <button id="btnAiQuiz" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white border border-amberLight text-amberDeep hover:bg-amberSoft transition">5-Q Quiz / Viva</button>
         </div>
+        <div id="drawerAiError" class="hidden text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5"></div>
       </div>
 
       <!-- Mode switch -->
@@ -776,7 +825,7 @@
     </div>
     <form id="aiTutorForm" class="p-3 border-t border-warmBorder flex gap-2 bg-cream/60">
       <input id="aiTutorInput" type="text" placeholder="Ask a doubt..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs focus:outline-none focus:border-amberMid" required />
-      <button type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition">Send</button>
+      <button id="aiTutorSubmit" type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition">Send</button>
     </form>
   </div>
 
@@ -1054,17 +1103,73 @@
     let activeUnitId = null;
     let activeUnitMeta = { code: "", title: "", topics: "" };
 
-    // Gemini API helper (uses Vercel serverless /api/ai endpoint)
-    async function callGemini(promptText) {
-      const res = await fetch("/api/ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: promptText })
-      });
-      if (!res.ok) throw new Error(`API error (${res.status})`);
-      const data = await res.json();
-      if (!data.text) throw new Error("Empty response from AI.");
-      return data.text;
+    // Gemini API helper (uses Vercel serverless /api/ai endpoint with optional SSE streaming)
+    async function callGemini(promptText, onChunk) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      try {
+        const res = await fetch("/api/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: promptText, stream: Boolean(onChunk) }),
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          let fallback = "AI assistant is temporarily unavailable. Please try again in a moment.";
+          if (res.status === 429 || res.status === 503) {
+            fallback = "AI assistant is busy right now. Please try again in a moment.";
+          } else if (res.status === 504) {
+            fallback = "AI request timed out. Please try again in a moment.";
+          }
+          throw new Error(data.error || fallback);
+        }
+        const contentType = res.headers.get("content-type") || "";
+        if (onChunk && contentType.includes("text/event-stream") && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let fullText = "";
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const payload = trimmed.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(payload);
+                if (parsed.text) {
+                  fullText += parsed.text;
+                  onChunk(fullText, parsed.text);
+                }
+              } catch {}
+            }
+          }
+          if (!fullText) throw new Error("AI assistant returned an empty response. Please try again.");
+          return fullText;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!data.text) {
+          throw new Error("AI assistant returned an empty response. Please try again.");
+        }
+        if (onChunk) onChunk(data.text, data.text);
+        return data.text;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("AI request timed out. Please try again in a moment.");
+        }
+        if (err && err.name === "TypeError") {
+          throw new Error("Could not reach the AI assistant. Check your connection and try again.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
 
     function saveState() {
@@ -1153,6 +1258,7 @@
                   <button onclick="quickToggleComplete('${u.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium ${st === 'completed' ? 'bg-emerald-600 text-white' : 'bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight'} transition">
                     ${st === 'completed' ? "✓ Marked Complete" : "Mark Complete"}
                   </button>
+                  ${u.id === 's1-c-u5' || u.id === 's2-py-u3' ? `<button onclick="openSimulation('recursion')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-cream text-charcoal border border-warmBorder hover:border-amberMid transition">Visual Lab →</button>` : ''}
                 </div>
               </div>
             </div>
@@ -1256,6 +1362,11 @@
       previewMode = false;
       document.getElementById("noteTextarea").classList.remove("hidden");
       document.getElementById("notePreviewBox").classList.add("hidden");
+      const errBox = document.getElementById("drawerAiError");
+      if (errBox) {
+        errBox.textContent = "";
+        errBox.classList.add("hidden");
+      }
       document.getElementById("togglePreviewBtn").textContent = "Preview";
       highlightStatusBtns(progressState[unitId] || "none");
       drawerBackdrop.classList.remove("hidden");
@@ -1333,10 +1444,24 @@
     });
 
     // AI Assistant buttons inside Notes Drawer
+    let drawerAiBusy = false;
     async function runDrawerAi(kind) {
+      if (drawerAiBusy) return;
+      drawerAiBusy = true;
       const spinner = document.getElementById("aiSpinner");
+      const errBox = document.getElementById("drawerAiError");
       const ta = document.getElementById("noteTextarea");
+      const aiBtns = ["btnAiNotes", "btnAiExplain", "btnAiQuiz"].map(id => document.getElementById(id));
+
+      errBox.textContent = "";
+      errBox.classList.add("hidden");
       spinner.classList.remove("hidden");
+      spinner.classList.add("inline-flex");
+      aiBtns.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.add("opacity-60", "cursor-not-allowed");
+      });
+
       try {
         let prompt = "";
         if (kind === "notes") {
@@ -1346,13 +1471,26 @@
         } else if (kind === "quiz") {
           prompt = `Create 5 quick MCQs or Viva questions with answers for ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
         }
-        const reply = await callGemini(prompt);
-        ta.value = ta.value ? `${ta.value}\n\n---\n\n${reply}` : reply;
+        const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
+        const reply = await callGemini(prompt, (fullText) => {
+          ta.value = prefix + fullText;
+          ta.scrollTop = ta.scrollHeight;
+        });
+        ta.value = prefix + reply;
         showToast("AI content added to note! Click Save Note.");
       } catch (err) {
-        showToast("AI request failed. Please try again.");
+        const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+        showToast(msg);
       } finally {
         spinner.classList.add("hidden");
+        spinner.classList.remove("inline-flex");
+        aiBtns.forEach(btn => {
+          btn.disabled = false;
+          btn.classList.remove("opacity-60", "cursor-not-allowed");
+        });
+        drawerAiBusy = false;
       }
     }
 
@@ -1365,22 +1503,55 @@
     document.getElementById("fabAiTutor").addEventListener("click", () => aiPanel.classList.toggle("hidden"));
     document.getElementById("closeAiTutorBtn").addEventListener("click", () => aiPanel.classList.add("hidden"));
 
+    let aiTutorBusy = false;
     document.getElementById("aiTutorForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (aiTutorBusy) return;
       const input = document.getElementById("aiTutorInput");
+      const submitBtn = document.getElementById("aiTutorSubmit");
       const box = document.getElementById("aiTutorMessages");
       const q = input.value.trim();
       if (!q) return;
+
+      aiTutorBusy = true;
       input.value = "";
-      box.innerHTML += `<div class="p-2.5 rounded-xl bg-charcoal text-white ml-6">${q.replace(/</g, "&lt;")}</div>`;
+      input.disabled = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      submitBtn.classList.add("opacity-60", "cursor-not-allowed");
+
+      box.innerHTML += `<div class="p-2.5 rounded-xl bg-charcoal text-white ml-6">${q.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>`;
       const loadingId = "ai-load-" + Date.now();
-      box.innerHTML += `<div id="${loadingId}" class="p-2.5 rounded-xl bg-cream border border-warmBorder text-stoneMuted mr-6 animate-pulse">Thinking...</div>`;
+      box.innerHTML += `<div id="${loadingId}" class="p-2.5 rounded-xl bg-cream border border-warmBorder text-stoneMuted mr-6 flex items-center gap-2"><svg class="w-3.5 h-3.5 animate-spin text-amberDeep shrink-0" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg><span>Thinking...</span></div>`;
       box.scrollTop = box.scrollHeight;
+
       try {
-        const reply = await callGemini(`Student doubt (B.Tech CSE Sem 1/2): ${q}`);
-        document.getElementById(loadingId).outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed">${renderMarkdown(reply)}</div>`;
-      } catch {
-        document.getElementById(loadingId).outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 text-rose-700 mr-4">Could not reach AI right now. Try again.</div>`;
+        let streamEl = null;
+        const reply = await callGemini(`Student doubt (B.Tech CSE Sem 1/2): ${q}`, (fullText) => {
+          if (!streamEl) {
+            const loader = document.getElementById(loadingId);
+            streamEl = document.createElement("div");
+            streamEl.className = "p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed";
+            if (loader) loader.replaceWith(streamEl);
+            else box.appendChild(streamEl);
+          }
+          streamEl.innerHTML = renderMarkdown(fullText);
+          box.scrollTop = box.scrollHeight;
+        });
+        if (!streamEl) {
+          document.getElementById(loadingId).outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed">${renderMarkdown(reply)}</div>`;
+        }
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
+        const safeMsg = msg.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        document.getElementById(loadingId).outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 mr-4">${safeMsg}</div>`;
+      } finally {
+        input.disabled = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send";
+        submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
+        aiTutorBusy = false;
+        input.focus();
       }
       box.scrollTop = box.scrollHeight;
     });
@@ -1578,7 +1749,8 @@
     let simSearchQuery = "";
     let simSemFilter = "all";
 
-    function setActiveSim(simId) {
+    function selectSimTab(simId) {
+      if (typeof stopRecPlay === "function" && simId !== "recursion") stopRecPlay();
       activeSim = simId;
       document.querySelectorAll(".sim-tab").forEach(b => {
         const isActive = b.dataset.sim === simId;
@@ -1599,7 +1771,8 @@
       const q = simSearchQuery.toLowerCase();
       const visibleTabs = [];
       document.querySelectorAll(".sim-tab").forEach(btn => {
-        const semMatch = simSemFilter === "all" || btn.dataset.sem === simSemFilter;
+        const sems = (btn.dataset.sem || "").split(/\s+/);
+        const semMatch = simSemFilter === "all" || sems.includes(simSemFilter);
         const text = (btn.textContent + " " + (btn.dataset.keywords || "")).toLowerCase();
         const queryMatch = !q || text.includes(q);
         const visible = semMatch && queryMatch;
@@ -1619,19 +1792,10 @@
         simContainer.classList.remove("hidden");
         const activeTab = document.querySelector(`.sim-tab[data-sim="${activeSim}"]`);
         if (activeTab && activeTab.classList.contains("hidden")) {
-          setActiveSim(visibleTabs[0].dataset.sim);
+          selectSimTab(visibleTabs[0].dataset.sim);
         }
       }
     }
-
-    document.querySelectorAll(".sim-tab").forEach(btn => {
-      btn.addEventListener("click", () => setActiveSim(btn.dataset.sim));
-    });
-
-    document.getElementById("simSearch").addEventListener("input", (e) => {
-      simSearchQuery = e.target.value.trim();
-      filterSimulations();
-    });
 
     function resetSimFilters() {
       simSearchQuery = "";
@@ -1645,6 +1809,33 @@
       });
       filterSimulations();
     }
+
+    window.openSimulation = function(simId) {
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        const isAnim = b.dataset.view === "animations";
+        b.classList.toggle("bg-amberSoft", isAnim);
+        b.classList.toggle("text-amberDeep", isAnim);
+        b.classList.toggle("text-stoneMuted", !isAnim);
+      });
+      document.getElementById("view-syllabus").classList.add("hidden");
+      document.getElementById("view-notes").classList.add("hidden");
+      document.getElementById("view-animations").classList.remove("hidden");
+      const targetTab = document.querySelector(`.sim-tab[data-sim="${simId}"]`);
+      if (targetTab && targetTab.classList.contains("hidden")) {
+        resetSimFilters();
+      }
+      selectSimTab(simId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.querySelectorAll(".sim-tab").forEach(btn => {
+      btn.addEventListener("click", () => selectSimTab(btn.dataset.sim));
+    });
+
+    document.getElementById("simSearch").addEventListener("input", (e) => {
+      simSearchQuery = e.target.value.trim();
+      filterSimulations();
+    });
 
     document.getElementById("clearSimSearch").addEventListener("click", () => {
       simSearchQuery = "";
@@ -1676,6 +1867,7 @@
       if (activeSim === "chem") drawChem();
       if (activeSim === "fuzzy") drawFuzzy();
       if (activeSim === "python") drawPySlice();
+      if (activeSim === "recursion") drawRecursion();
     }
 
     // --- SIM 6: Beer-Lambert Law ---
@@ -2192,6 +2384,267 @@
       document.getElementById("matD").value = 1;
       drawMatrix();
     });
+
+    // --- SIM 13: Recursion & Call Stack ---
+    let recSteps = [];
+    let recStepIdx = 0;
+    let recTimer = null;
+
+    function buildRecursionSteps(fn, n) {
+      const val = Math.max(1, Math.min(6, Number(n) || 4));
+      const steps = [];
+      const stack = [];
+
+      if (fn === "factorial") {
+        steps.push({ stack: [], line: -1, phase: "Ready", msg: `Ready to trace factorial(${val}). Click Play or Step to start.`, result: "--" });
+        for (let k = val; k >= 1; k--) {
+          if (k === 1) {
+            stack.push({ label: "factorial(1)", status: "base case → 1", tone: "base" });
+            steps.push({
+              stack: stack.map(f => ({ ...f })),
+              line: 1,
+              phase: "Base Case",
+              msg: "Reached base case factorial(1) = 1. Now unwinding the stack.",
+              result: "--"
+            });
+          } else {
+            stack.push({ label: `factorial(${k})`, status: `waiting for ${k} * factorial(${k - 1})`, tone: "push" });
+            steps.push({
+              stack: stack.map(f => ({ ...f })),
+              line: 2,
+              phase: "Push Frame",
+              msg: `Pushed factorial(${k}); pausing to evaluate factorial(${k - 1}).`,
+              result: "--"
+            });
+          }
+        }
+        let acc = 1;
+        stack.pop();
+        for (let k = 2; k <= val; k++) {
+          const prev = acc;
+          acc = k * prev;
+          stack[stack.length - 1] = { label: `factorial(${k})`, status: `returns ${k} × ${prev} = ${acc}`, tone: "ret" };
+          steps.push({
+            stack: stack.map(f => ({ ...f })),
+            line: 2,
+            phase: "Unwind / Return",
+            msg: `factorial(${k - 1}) returned ${prev}, so factorial(${k}) returns ${k} × ${prev} = ${acc}.`,
+            result: k === val ? String(acc) : "--"
+          });
+          stack.pop();
+        }
+        if (val === 1) {
+          steps[steps.length - 1].result = "1";
+        } else {
+          steps.push({
+            stack: [],
+            line: -1,
+            phase: "Done",
+            msg: `Call stack empty. Final result: factorial(${val}) = ${acc}.`,
+            result: String(acc)
+          });
+        }
+      } else {
+        steps.push({ stack: [], line: -1, phase: "Ready", msg: `Ready to trace power(2, ${val}). Click Play or Step to start.`, result: "--" });
+        for (let k = val; k >= 0; k--) {
+          if (k === 0) {
+            stack.push({ label: "power(2, 0)", status: "base case → 1", tone: "base" });
+            steps.push({
+              stack: stack.map(f => ({ ...f })),
+              line: 1,
+              phase: "Base Case",
+              msg: "Reached base case power(2, 0) = 1. Now unwinding the stack.",
+              result: "--"
+            });
+          } else {
+            stack.push({ label: `power(2, ${k})`, status: `waiting for 2 * power(2, ${k - 1})`, tone: "push" });
+            steps.push({
+              stack: stack.map(f => ({ ...f })),
+              line: 2,
+              phase: "Push Frame",
+              msg: `Pushed power(2, ${k}); pausing to evaluate power(2, ${k - 1}).`,
+              result: "--"
+            });
+          }
+        }
+        let acc = 1;
+        stack.pop();
+        for (let k = 1; k <= val; k++) {
+          const prev = acc;
+          acc = 2 * prev;
+          stack[stack.length - 1] = { label: `power(2, ${k})`, status: `returns 2 × ${prev} = ${acc}`, tone: "ret" };
+          steps.push({
+            stack: stack.map(f => ({ ...f })),
+            line: 2,
+            phase: "Unwind / Return",
+            msg: `power(2, ${k - 1}) returned ${prev}, so power(2, ${k}) returns 2 × ${prev} = ${acc}.`,
+            result: k === val ? String(acc) : "--"
+          });
+          stack.pop();
+        }
+        steps.push({
+          stack: [],
+          line: -1,
+          phase: "Done",
+          msg: `Call stack empty. Final result: power(2, ${val}) = ${acc}.`,
+          result: String(acc)
+        });
+      }
+      return steps;
+    }
+
+    function getRecCodeLines(fn) {
+      if (fn === "factorial") {
+        return [
+          "int factorial(int n) {",
+          "  if (n <= 1) return 1;",
+          "  return n * factorial(n - 1);",
+          "}"
+        ];
+      }
+      return [
+        "int power(int base, int n) {",
+        "  if (n == 0) return 1;",
+        "  return base * power(base, n - 1);",
+        "}"
+      ];
+    }
+
+    function stopRecPlay() {
+      if (recTimer) {
+        clearInterval(recTimer);
+        recTimer = null;
+      }
+      const playBtn = document.getElementById("btnRecPlay");
+      if (playBtn) playBtn.textContent = "Play";
+    }
+
+    function resetRecursion() {
+      stopRecPlay();
+      const fn = document.getElementById("recFnSelect").value;
+      const nInput = document.getElementById("recNInput");
+      const clamped = Math.max(1, Math.min(6, Number(nInput.value) || 4));
+      nInput.value = clamped;
+      recSteps = buildRecursionSteps(fn, clamped);
+      recStepIdx = 0;
+      drawRecursion();
+    }
+
+    function drawRecursion() {
+      const fn = document.getElementById("recFnSelect").value;
+      if (!recSteps.length) {
+        recSteps = buildRecursionSteps(fn, document.getElementById("recNInput").value);
+      }
+      const st = recSteps[Math.min(recStepIdx, recSteps.length - 1)];
+      const lines = getRecCodeLines(fn);
+      document.getElementById("recCodeBox").innerHTML = lines.map((line, i) => `
+        <div class="px-2 py-0.5 rounded ${st.line === i ? 'bg-amberDeep/40 text-amberLight font-semibold' : ''}">${line.replace(/</g, "&lt;")}</div>
+      `).join("");
+
+      document.getElementById("recStatus").textContent = `Step ${recStepIdx}/${recSteps.length - 1}: ${st.msg}`;
+      document.getElementById("recDepth").textContent = st.stack.length;
+      document.getElementById("recPhase").textContent = st.phase;
+      document.getElementById("recResult").textContent = st.result;
+
+      const cv = document.getElementById("canvasRecursion");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+
+      ctx.strokeStyle = "#E7E5E4";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(40, cv.height - 26);
+      ctx.lineTo(cv.width - 40, cv.height - 26);
+      ctx.stroke();
+
+      ctx.fillStyle = "#57534E";
+      ctx.font = "11px JetBrains Mono";
+      ctx.textAlign = "center";
+      ctx.fillText("Call Stack (bottom → top)", cv.width / 2, cv.height - 9);
+
+      if (!st.stack.length) {
+        ctx.fillStyle = "#A8A29E";
+        ctx.font = "13px Inter";
+        ctx.fillText("Stack is empty", cv.width / 2, cv.height / 2);
+        return;
+      }
+
+      const frameH = 34;
+      const gap = 6;
+      const frameW = cv.width - 140;
+      const startX = 70;
+      st.stack.forEach((frame, idx) => {
+        const y = cv.height - 34 - (idx + 1) * frameH - idx * gap;
+        const isTop = idx === st.stack.length - 1;
+        if (frame.tone === "base") {
+          ctx.fillStyle = "#ECFDF5";
+          ctx.strokeStyle = "#10B981";
+        } else if (frame.tone === "ret") {
+          ctx.fillStyle = "#FEF3C7";
+          ctx.strokeStyle = "#D97706";
+        } else {
+          ctx.fillStyle = isTop ? "#FEF3C7" : "#FFFFFF";
+          ctx.strokeStyle = isTop ? "#D97706" : "#D6D3D1";
+        }
+        ctx.lineWidth = isTop ? 2 : 1.5;
+        ctx.beginPath();
+        ctx.roundRect(startX, y, frameW, frameH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1C1917";
+        ctx.font = "600 12px JetBrains Mono";
+        ctx.textAlign = "left";
+        ctx.fillText(frame.label, startX + 12, y + 21);
+
+        ctx.fillStyle = "#57534E";
+        ctx.font = "11px Inter";
+        ctx.textAlign = "right";
+        ctx.fillText(frame.status, startX + frameW - 12, y + 21);
+
+        if (isTop) {
+          ctx.fillStyle = "#D97706";
+          ctx.font = "700 10px JetBrains Mono";
+          ctx.textAlign = "right";
+          ctx.fillText("TOP →", startX - 8, y + 21);
+        }
+      });
+    }
+
+    document.getElementById("btnRecStep").addEventListener("click", () => {
+      stopRecPlay();
+      if (!recSteps.length) resetRecursion();
+      if (recStepIdx < recSteps.length - 1) {
+        recStepIdx++;
+        drawRecursion();
+      }
+    });
+
+    document.getElementById("btnRecPlay").addEventListener("click", () => {
+      if (recTimer) {
+        stopRecPlay();
+        return;
+      }
+      if (!recSteps.length) resetRecursion();
+      if (recStepIdx >= recSteps.length - 1) {
+        recStepIdx = 0;
+        drawRecursion();
+      }
+      document.getElementById("btnRecPlay").textContent = "Pause";
+      recTimer = setInterval(() => {
+        if (recStepIdx >= recSteps.length - 1) {
+          stopRecPlay();
+          return;
+        }
+        recStepIdx++;
+        drawRecursion();
+      }, 850);
+    });
+
+    document.getElementById("btnRecReset").addEventListener("click", resetRecursion);
+    document.getElementById("recFnSelect").addEventListener("change", resetRecursion);
+    document.getElementById("recNInput").addEventListener("change", resetRecursion);
 
     // Initial boot
     window.addEventListener("DOMContentLoaded", () => {
