@@ -71,5 +71,12 @@ Since the portal has a static frontend (`index.html`) and a Vercel serverless fu
    npx vercel dev
    ```
 
+## Privacy & Analytics
+- **Local Storage (`localStorage`):** Syllabus progress (`btech_cse_progress_v1`) and Markdown study notes (`btech_cse_notes_v1`) are stored strictly in your browser. You can export or import a JSON backup anytime from the **Notes Workspace**.
+- **Anonymized Web Analytics:** The live deployment uses **Vercel Web Analytics** (`cdn.vercel-insights.com/v1/script.js`) for anonymized, cookieless page views and aggregate traffic metrics to help maintainers and contributors understand usage.
+- **No External Data Sharing by Default:** No personal data or saved notes are sent to external servers unless you explicitly invoke the **AI Study Assistant** (`/api/ai`, powered by the Gemini API), which receives only the prompt you submit (or the selected unit's syllabus metadata for drawer actions).
+
+Click **Privacy Notice** in the portal footer to view this summary in the app.
+
 ## Contributing
 Contributions are welcome! Please check [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
