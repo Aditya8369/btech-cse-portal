@@ -19,7 +19,10 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt, stream = false } = req.body || {};
+    const { prompt, stream = false, language } = req.body || {};
+    let explanationLanguage = "English";
+    if (language === "hi") explanationLanguage = "Hindi in Devanagari script";
+    if (language === "hinglish") explanationLanguage = "Hinglish (a natural mix of Hindi and English in Latin script)";
     if (typeof prompt !== "string" || !prompt.trim()) {
       return res.status(400).json({ error: "Please enter a question or prompt." });
     }
@@ -51,7 +54,7 @@ export default async function handler(req, res) {
               systemInstruction: {
                 parts: [
                   {
-                    text: "You are an expert B.Tech CSE professor. Give clear, concise, exam-oriented answers formatted with clean Markdown (bold headings, bullets, code/formulas where helpful)."
+                    text: `You are an expert B.Tech CSE professor. Give clear, concise, exam-oriented answers formatted with clean Markdown (bold headings, bullets, code/formulas where helpful). Write explanations in ${explanationLanguage}. Keep all technical terms and code in English.`
                   }
                 ]
               }
