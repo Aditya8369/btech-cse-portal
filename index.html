@@ -144,6 +144,16 @@
       background: #FFFDF8;
       border: 1px solid #E7E5E4;
     }
+    /* Accessible modal backdrop & scroll containment */
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background-color: rgba(28, 25, 23, 0.25);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amberSoft selection:text-charcoal">
@@ -689,6 +699,74 @@
     </section>
 
   </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 mt-12 border-t border-warmBorder bg-cream/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-20 sm:pb-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stoneMuted">
+      <p>B.Tech CSE Portal · Sem I &amp; II (NEP 2024-25) · Local-first study workspace</p>
+      <div class="flex items-center gap-4">
+        <button type="button" id="openPrivacyModalBtn" class="font-medium text-charcoal hover:text-amberDeep underline underline-offset-4 decoration-warmBorder hover:decoration-amberMid transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40 rounded">
+          Privacy Notice
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================= PRIVACY NOTICE MODAL ======================= -->
+  <dialog id="privacyModal" role="dialog" aria-modal="true" closedby="any" aria-labelledby="privacyModalTitle" class="w-[92vw] max-w-lg max-h-[85vh] m-auto rounded-2xl border border-warmBorder bg-white p-0 text-charcoal shadow-2xl no-print">
+    <div class="flex flex-col max-h-[85vh]">
+      <div class="p-5 border-b border-warmBorder bg-cream/60 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-amberSoft text-amberDeep border border-amberLight">DATA &amp; PRIVACY</span>
+          <h1 id="privacyModalTitle" class="font-serif text-xl font-semibold text-charcoal mt-1.5">Privacy &amp; Analytics Notice</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close Privacy Notice" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm leading-relaxed text-stoneMuted">
+        <p class="text-charcoal">
+          This portal is designed to be <strong>local-first</strong> with no user accounts, logins, or tracking cookies. Here is how your data is handled:
+        </p>
+
+        <div class="p-4 rounded-xl bg-cream border border-warmBorder space-y-2">
+          <h2 class="font-serif text-base font-semibold text-charcoal">Stored Locally on Your Device (<code class="font-mono text-xs text-amberDeep">localStorage</code>)</h2>
+          <p class="text-xs">The following keys stay strictly inside your browser and are never uploaded automatically:</p>
+          <ul class="space-y-1.5 text-xs list-disc pl-4">
+            <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_progress_v1</code> — Your unit completion and study status (<span class="text-charcoal">completed, in-progress, revision, none</span>).</li>
+            <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_notes_v1</code> — Your personal Markdown notes, tags, and last-updated timestamps.</li>
+          </ul>
+          <p class="text-[11px]">You can export or import a JSON backup anytime in <strong>Notes Workspace</strong>, or clear this data from your browser settings.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-cream border border-warmBorder space-y-1.5">
+          <h2 class="font-serif text-base font-semibold text-charcoal">Anonymized Vercel Web Analytics</h2>
+          <p class="text-xs">
+            To help maintainers and contributors understand aggregate traffic, this site loads <strong>Vercel Web Analytics</strong> (<code class="font-mono text-[11px] text-charcoal">cdn.vercel-insights.com/v1/script.js</code>) for anonymized, cookieless page views and usage metrics. It does not read your notes, tags, or syllabus progress.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amberSoft/60 border border-amberLight space-y-1.5 text-charcoal">
+          <h2 class="text-xs font-semibold text-amberDeep uppercase tracking-wider">No External Sharing Without Your Action</h2>
+          <p class="text-xs">
+            No personal data or saved notes are sent to external servers unless you explicitly invoke the <strong>AI Tutor</strong> or an <strong>AI Study Notes Assistant</strong> button. When triggered, only your submitted prompt (or the unit&apos;s public syllabus metadata for drawer actions) is sent to <code class="font-mono text-[11px] text-amberDeep">/api/ai</code> (powered by the Gemini API).
+          </p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-warmBorder bg-cream/60 flex items-center justify-between gap-3 shrink-0">
+        <span class="text-[11px] text-stoneMuted">Press <kbd class="px-1.5 py-0.5 rounded bg-white border border-warmBorder font-mono text-[10px] text-charcoal">Esc</kbd> or click outside to close</span>
+        <form method="dialog">
+          <button type="submit" autofocus class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+            Close
+          </button>
+        </form>
+      </div>
+    </div>
+  </dialog>
 
   <!-- ======================= NOTES DRAWER ======================= -->
   <div id="notesDrawerBackdrop" class="fixed inset-0 bg-charcoal/25 backdrop-blur-[2px] z-40 hidden transition-opacity no-print"></div>
@@ -2392,6 +2470,31 @@
     document.getElementById("btnRecReset").addEventListener("click", resetRecursion);
     document.getElementById("recFnSelect").addEventListener("change", resetRecursion);
     document.getElementById("recNInput").addEventListener("change", resetRecursion);
+
+    // Privacy Notice Modal
+    const privacyModal = document.getElementById("privacyModal");
+    const openPrivacyModalBtn = document.getElementById("openPrivacyModalBtn");
+    if (privacyModal && openPrivacyModalBtn) {
+      openPrivacyModalBtn.addEventListener("click", () => {
+        privacyModal.showModal();
+      });
+
+      // Fallback light-dismiss for browsers without native <dialog closedby="any">
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutsideModal = (e) => {
+          const r = privacyModal.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        privacyModal.addEventListener("pointerdown", (e) => {
+          pressedOutside = isOutsideModal(e);
+        });
+        privacyModal.addEventListener("pointerup", (e) => {
+          if (pressedOutside && isOutsideModal(e)) privacyModal.close();
+          pressedOutside = false;
+        });
+      }
+    }
 
     // Initial boot
     window.addEventListener("DOMContentLoaded", () => {
