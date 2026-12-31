@@ -227,6 +227,17 @@
       padding-left: 1.25rem;
       list-style-type: disc;
     }
+
+    /* Accessible modal backdrop & scroll containment */
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background-color: rgba(28, 25, 23, 0.25);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amberSoft selection:text-charcoal">
@@ -398,27 +409,42 @@
         <button data-sim="linux" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Linux Terminal (SEC)</button>
         <button data-sim="iks" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Ancient Math (IKS)</button>
         <button data-sim="recursion" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Recursion Call Stack (C/Py)</button>
+        <button data-sim="pointers" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Pointers &amp; Memory (C)</button>
       </div>
 
       <!-- Sim Container -->
       <div class="bg-white rounded-2xl border border-warmBorder p-5 sm:p-6 shadow-sm">
-        <!-- SIM 1: Binary Search & Bubble Sort -->
+        <!-- SIM 1: Search & Sort Visualizer -->
         <div id="sim-algo" class="sim-panel">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h3 class="font-serif text-xl font-semibold">Binary Search & Bubble Sort Visualizer</h3>
+              <h3 class="font-serif text-xl font-semibold">Search & Sort Visualizer</h3>
               <p class="text-xs text-stoneMuted font-mono mt-0.5">Sem I · BCB1T03 Problem Solving using 'C' (Unit III)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnBubbleSort" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition">Run Bubble Sort</button>
+              <button id="btnSelectionSort" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition">Run Selection Sort</button>
+              <button id="btnLinearSearch" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Linear Search (target)</button>
               <button id="btnBinarySearch" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Binary Search (target)</button>
               <button id="btnResetAlgo" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-warmBorder text-charcoal hover:bg-cream transition">New Array</button>
             </div>
           </div>
-          <div class="flex items-center gap-3 mb-3 text-xs">
-            <label class="text-stoneMuted">Search Target:</label>
-            <input id="searchTargetInput" type="number" class="w-20 px-2.5 py-1 rounded-lg border border-warmBorder font-mono text-xs bg-cream" value="42" />
-            <span id="algoStatus" class="text-stoneMuted font-medium ml-2">Ready. Click Bubble Sort or Binary Search.</span>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="text-stoneMuted">Search Target:</label>
+              <input id="searchTargetInput" type="number" class="w-20 px-2.5 py-1 rounded-lg border border-warmBorder font-mono text-xs bg-cream" value="42" />
+              <span id="algoStatus" class="text-stoneMuted font-medium ml-1">Ready. Choose a sort or search algorithm.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 font-mono text-xs">
+              <span class="text-stoneMuted">Comparisons: <strong id="algoComparisons" class="text-charcoal">0</strong></span>
+              <span class="text-stoneMuted">Swaps: <strong id="algoSwaps" class="text-charcoal">0</strong></span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 mb-2 text-[11px] text-stoneMuted">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#7C3AED] inline-block"></span>Current Min</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#D97706] inline-block"></span>Comparing</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#BAE6FD] border border-[#0284C7] inline-block"></span>Sorted</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#10B981] inline-block"></span>Found</span>
           </div>
           <canvas id="canvasAlgo" class="sim-canvas" width="900" height="280"></canvas>
         </div>
@@ -744,6 +770,30 @@
             </div>
           </div>
         </div>
+
+        <!-- SIM 14: C Pointer & Memory Address Visualizer -->
+        <div id="sim-pointers" class="sim-panel hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 class="font-serif text-xl font-semibold">C Pointer &amp; Memory Address Visualizer</h3>
+              <p class="text-xs text-stoneMuted font-mono mt-0.5">Sem I · BCB1T03 Problem Solving using 'C' (Unit IV)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnPtrInit" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-amberDeep text-white hover:bg-amber-700 transition">int *p = &amp;arr[0]</button>
+              <button id="btnPtrInc" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">p++</button>
+              <button id="btnPtrDec" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">p--</button>
+              <div class="flex items-center gap-1.5 bg-cream border border-warmBorder rounded-lg px-2 py-1">
+                <span class="text-xs font-mono text-stoneMuted">*p =</span>
+                <input id="ptrNewValInput" type="number" value="88" class="w-14 px-1.5 py-0.5 rounded border border-warmBorder bg-white font-mono text-xs" />
+                <button id="btnPtrDerefSet" class="px-2.5 py-1 rounded text-xs font-mono font-medium bg-charcoal text-white hover:bg-stone-700 transition">Set *p</button>
+              </div>
+            </div>
+          </div>
+          <div id="ptrStatus" class="text-xs font-medium text-stoneMuted mb-3 px-3 py-2 rounded-lg bg-cream border border-warmBorder font-mono">
+            p points to &amp;arr[0] (0x1000). *p = 10.
+          </div>
+          <canvas id="canvasPointers" class="sim-canvas" width="900" height="300"></canvas>
+        </div>
       </div>
     </section>
 
@@ -772,6 +822,74 @@
     </section>
 
   </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 mt-12 border-t border-warmBorder bg-cream/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-20 sm:pb-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stoneMuted">
+      <p>B.Tech CSE Portal · Sem I &amp; II (NEP 2024-25) · Local-first study workspace</p>
+      <div class="flex items-center gap-4">
+        <button type="button" id="openPrivacyModalBtn" class="font-medium text-charcoal hover:text-amberDeep underline underline-offset-4 decoration-warmBorder hover:decoration-amberMid transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40 rounded">
+          Privacy Notice
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================= PRIVACY NOTICE MODAL ======================= -->
+  <dialog id="privacyModal" role="dialog" aria-modal="true" closedby="any" aria-labelledby="privacyModalTitle" class="w-[92vw] max-w-lg max-h-[85vh] m-auto rounded-2xl border border-warmBorder bg-white p-0 text-charcoal shadow-2xl no-print">
+    <div class="flex flex-col max-h-[85vh]">
+      <div class="p-5 border-b border-warmBorder bg-cream/60 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-amberSoft text-amberDeep border border-amberLight">DATA &amp; PRIVACY</span>
+          <h1 id="privacyModalTitle" class="font-serif text-xl font-semibold text-charcoal mt-1.5">Privacy &amp; Analytics Notice</h1>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close Privacy Notice" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm leading-relaxed text-stoneMuted">
+        <p class="text-charcoal">
+          This portal is designed to be <strong>local-first</strong> with no user accounts, logins, or tracking cookies. Here is how your data is handled:
+        </p>
+
+        <div class="p-4 rounded-xl bg-cream border border-warmBorder space-y-2">
+          <h2 class="font-serif text-base font-semibold text-charcoal">Stored Locally on Your Device (<code class="font-mono text-xs text-amberDeep">localStorage</code>)</h2>
+          <p class="text-xs">The following keys stay strictly inside your browser and are never uploaded automatically:</p>
+          <ul class="space-y-1.5 text-xs list-disc pl-4">
+            <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_progress_v1</code> — Your unit completion and study status (<span class="text-charcoal">completed, in-progress, revision, none</span>).</li>
+            <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_notes_v1</code> — Your personal Markdown notes, tags, and last-updated timestamps.</li>
+          </ul>
+          <p class="text-[11px]">You can export or import a JSON backup anytime in <strong>Notes Workspace</strong>, or clear this data from your browser settings.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-cream border border-warmBorder space-y-1.5">
+          <h2 class="font-serif text-base font-semibold text-charcoal">Anonymized Vercel Web Analytics</h2>
+          <p class="text-xs">
+            To help maintainers and contributors understand aggregate traffic, this site loads <strong>Vercel Web Analytics</strong> (<code class="font-mono text-[11px] text-charcoal">cdn.vercel-insights.com/v1/script.js</code>) for anonymized, cookieless page views and usage metrics. It does not read your notes, tags, or syllabus progress.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amberSoft/60 border border-amberLight space-y-1.5 text-charcoal">
+          <h2 class="text-xs font-semibold text-amberDeep uppercase tracking-wider">No External Sharing Without Your Action</h2>
+          <p class="text-xs">
+            No personal data or saved notes are sent to external servers unless you explicitly invoke the <strong>AI Tutor</strong> or an <strong>AI Study Notes Assistant</strong> button. When triggered, only your submitted prompt (or the unit&apos;s public syllabus metadata for drawer actions) is sent to <code class="font-mono text-[11px] text-amberDeep">/api/ai</code> (powered by the Gemini API).
+          </p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-warmBorder bg-cream/60 flex items-center justify-between gap-3 shrink-0">
+        <span class="text-[11px] text-stoneMuted">Press <kbd class="px-1.5 py-0.5 rounded bg-white border border-warmBorder font-mono text-[10px] text-charcoal">Esc</kbd> or click outside to close</span>
+        <form method="dialog">
+          <button type="submit" autofocus class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+            Close
+          </button>
+        </form>
+      </div>
+    </div>
+  </dialog>
 
   <!-- ======================= NOTES DRAWER ======================= -->
   <div id="notesDrawerBackdrop" class="fixed inset-0 bg-charcoal/25 backdrop-blur-[2px] z-40 hidden transition-opacity no-print"></div>
@@ -810,6 +928,14 @@
             <span>Generating...</span>
           </span>
         </div>
+        <label class="flex items-center gap-2 text-[11px] text-amberDeep">
+          Explanation language
+          <select aria-label="Explanation language" class="ai-language text-[11px] font-medium text-amberDeep bg-white border border-amberLight rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-amberMid">
+            <option value="en">English</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="hi">Hindi</option>
+          </select>
+        </label>
         <div class="flex flex-wrap gap-1.5">
           <button id="btnAiNotes" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amberDeep text-white hover:bg-amber-700 transition">Generate 7-Mark Notes</button>
           <button id="btnAiExplain" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white border border-amberLight text-amberDeep hover:bg-amberSoft transition">Explain Simply</button>
@@ -841,6 +967,74 @@
     </div>
   </aside>
 
+  <!-- ======================= INTERACTIVE QUIZ MODAL ======================= -->
+  <div id="quizModalBackdrop" class="fixed inset-0 bg-charcoal/40 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-3 sm:p-5 no-print" role="dialog" aria-modal="true" aria-labelledby="quizUnitTitle">
+    <div id="quizModal" class="w-full max-w-xl bg-white rounded-2xl border border-warmBorder shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 sm:p-5 border-b border-warmBorder bg-cream/80 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quizUnitCode" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-amberSoft text-amberDeep border border-amberLight">UNIT</span>
+            <span id="quizScoreBadge" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-charcoal border border-warmBorder">Score: 0/5</span>
+            <span id="quizBestBadge" class="hidden font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Best: --</span>
+          </div>
+          <h3 id="quizUnitTitle" class="font-serif text-lg sm:text-xl font-semibold text-charcoal mt-1.5 truncate">Interactive Quiz</h3>
+        </div>
+        <button id="closeQuizModalBtn" type="button" aria-label="Close quiz" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="px-4 sm:px-5 pt-3 pb-2 bg-cream/40 border-b border-warmBorder">
+        <div class="flex items-center justify-between text-[11px] font-mono text-stoneMuted mb-1.5">
+          <span id="quizProgressLabel">Question 1 of 5</span>
+          <span id="quizAnsweredLabel">0 answered</span>
+        </div>
+        <div class="w-full h-1.5 bg-amberSoft rounded-full overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-amberDeep rounded-full transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <div id="quizQuestionArea" class="space-y-4">
+          <p id="quizQuestionText" class="text-sm sm:text-base font-medium text-charcoal leading-relaxed"></p>
+          <div id="quizOptionsList" class="space-y-2.5"></div>
+          <div id="quizExplanationBox" class="hidden p-3.5 rounded-xl bg-cream border border-warmBorder text-xs leading-relaxed text-charcoal"></div>
+        </div>
+
+        <div id="quizResultsArea" class="hidden space-y-4">
+          <div class="p-5 rounded-2xl bg-cream border border-warmBorder text-center">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-amberDeep font-semibold">Quiz Complete</p>
+            <div class="mt-2 flex items-baseline justify-center gap-2">
+              <span id="quizFinalScore" class="font-serif text-4xl font-semibold text-charcoal">0/5</span>
+              <span id="quizFinalPct" class="font-mono text-sm font-semibold text-amberDeep">(0%)</span>
+            </div>
+            <p id="quizSummaryNote" class="mt-2 text-xs text-stoneMuted"></p>
+            <div class="mt-4 grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium"><span id="quizCountCorrect" class="block font-mono text-base font-bold">0</span>Correct</div>
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium"><span id="quizCountWrong" class="block font-mono text-base font-bold">0</span>Incorrect</div>
+              <div class="p-2.5 rounded-xl bg-white border border-warmBorder text-stoneMuted font-medium"><span id="quizCountSkipped" class="block font-mono text-base font-bold">0</span>Skipped</div>
+            </div>
+          </div>
+          <div id="quizReviewList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <div id="quizFooterQuestion" class="p-4 border-t border-warmBorder bg-cream/60 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnQuizPrev" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition disabled:opacity-40 disabled:cursor-not-allowed">Previous</button>
+        <span id="quizUnansweredHint" class="hidden text-[11px] text-amberDeep font-medium"></span>
+        <button id="btnQuizNext" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Next</button>
+      </div>
+
+      <div id="quizFooterResults" class="hidden p-4 border-t border-warmBorder bg-cream/60 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnQuizRetry" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition">Retry Quiz</button>
+        <div class="flex items-center gap-2">
+          <button id="btnQuizSaveNotes" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Save to Notes</button>
+          <button id="btnQuizDone" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-charcoal text-white text-xs font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print"></div>
 
@@ -855,6 +1049,11 @@
         <h4 class="font-serif font-semibold text-sm text-charcoal">AI Study Tutor</h4>
         <p class="text-[10px] text-stoneMuted font-mono">Powered by Gemini Flash</p>
       </div>
+      <select aria-label="Explanation language" class="ai-language text-[11px] font-medium text-amberDeep bg-white border border-amberLight rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-amberMid">
+        <option value="en">English</option>
+        <option value="hinglish">Hinglish</option>
+        <option value="hi">Hindi</option>
+      </select>
       <button id="closeAiTutorBtn" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
     </div>
     <div id="aiTutorMessages" class="p-4 h-64 overflow-y-auto space-y-3 text-xs">
@@ -1143,6 +1342,55 @@
     let activeUnitMeta = { code: "", title: "", topics: "" };
 
     // Gemini API helper (uses Vercel serverless /api/ai endpoint with optional SSE streaming)
+    const languageSelectors = document.querySelectorAll(".ai-language");
+    languageSelectors.forEach(selector => {
+      selector.addEventListener("change", () => {
+        languageSelectors.forEach(other => { other.value = selector.value; });
+      });
+    });
+
+    async function callGeminiQuiz(promptText) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      try {
+        const res = await fetch("/api/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: promptText,
+            stream: false,
+            format: "quiz",
+            language: languageSelectors[0].value
+          }),
+          signal: controller.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          let fallback = "AI assistant is temporarily unavailable. Please try again in a moment.";
+          if (res.status === 429 || res.status === 503) {
+            fallback = "AI assistant is busy right now. Please try again in a moment.";
+          } else if (res.status === 504) {
+            fallback = "AI request timed out. Please try again in a moment.";
+          }
+          throw new Error(data.error || fallback);
+        }
+        if (!data.text && !data.quiz) {
+          throw new Error("AI assistant returned an empty response. Please try again.");
+        }
+        return data;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("AI request timed out. Please try again in a moment.");
+        }
+        if (err && err.name === "TypeError") {
+          throw new Error("Could not reach the AI assistant. Check your connection and try again.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
     async function callGemini(promptText, onChunk) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 25000);
@@ -1150,7 +1398,7 @@
         const res = await fetch("/api/ai", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: promptText, stream: Boolean(onChunk) }),
+          body: JSON.stringify({ prompt: promptText, stream: Boolean(onChunk), language: languageSelectors[0].value }),
           signal: controller.signal
         });
         if (!res.ok) {
@@ -1573,20 +1821,31 @@
 
       try {
         let prompt = "";
-        if (kind === "notes") {
-          prompt = `Generate 7-mark exam-oriented study notes in Markdown for Subject: ${activeUnitMeta.code}, Unit: ${activeUnitMeta.title}. Syllabus topics: ${activeUnitMeta.topics}. Include: Definition, Key Points, Formula/Syntax, Example, and Exam Tip.`;
-        } else if (kind === "explain") {
-          prompt = `Explain simply (ELI5 with a visual analogy) for a 1st-year B.Tech CSE student: ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
-        } else if (kind === "quiz") {
-          prompt = `Create 5 quick MCQs or Viva questions with answers for ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
+        if (kind === "quiz") {
+          prompt = `Create 5 exam-focused multiple-choice questions for ${activeUnitMeta.code} - ${activeUnitMeta.title}. Syllabus topics: ${activeUnitMeta.topics}`;
+          const quizRes = await callGeminiQuiz(prompt);
+          const parsedQuiz = parseQuizResponse(quizRes);
+          if (parsedQuiz && parsedQuiz.length) {
+            openQuizModal(parsedQuiz, activeUnitId, activeUnitMeta);
+          } else {
+            const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
+            ta.value = prefix + (quizRes.text || "");
+            showToast("Quiz added as Markdown notes! Click Save Note.");
+          }
+        } else {
+          if (kind === "notes") {
+            prompt = `Generate 7-mark exam-oriented study notes in Markdown for Subject: ${activeUnitMeta.code}, Unit: ${activeUnitMeta.title}. Syllabus topics: ${activeUnitMeta.topics}. Include: Definition, Key Points, Formula/Syntax, Example, and Exam Tip.`;
+          } else if (kind === "explain") {
+            prompt = `Explain simply (ELI5 with a visual analogy) for a 1st-year B.Tech CSE student: ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
+          }
+          const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
+          const reply = await callGemini(prompt, (fullText) => {
+            ta.value = prefix + fullText;
+            ta.scrollTop = ta.scrollHeight;
+          });
+          ta.value = prefix + reply;
+          showToast("AI content added to note! Click Save Note.");
         }
-        const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
-        const reply = await callGemini(prompt, (fullText) => {
-          ta.value = prefix + fullText;
-          ta.scrollTop = ta.scrollHeight;
-        });
-        ta.value = prefix + reply;
-        showToast("AI content added to note! Click Save Note.");
       } catch (err) {
         const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
         errBox.textContent = msg;
@@ -1822,6 +2081,7 @@
       if (activeSim === "fuzzy") drawFuzzy();
       if (activeSim === "python") drawPySlice();
       if (activeSim === "recursion") drawRecursion();
+      if (activeSim === "pointers") drawPointers();
     }
 
     // --- SIM 6: Beer-Lambert Law ---
@@ -1972,11 +2232,24 @@
       out.scrollTop = out.scrollHeight;
     });
 
-    // --- SIM 1: Search & Sort (Bubble Sort & Binary Search) ---
+    // --- SIM 1: Search & Sort (Bubble Sort, Selection Sort, Linear Search, Binary Search) ---
     let algoArr = [64, 25, 12, 42, 11, 90, 34, 52, 78, 19];
     let algoHighlight = [];
     let algoFound = -1;
+    let algoMinIdx = -1;
+    let algoSortedIndices = [];
+    let algoComparisons = 0;
+    let algoSwaps = 0;
     let algoTimer = null;
+
+    function updateAlgoCounters(comparisons, swaps) {
+      algoComparisons = comparisons;
+      algoSwaps = swaps;
+      const cmpEl = document.getElementById("algoComparisons");
+      const swpEl = document.getElementById("algoSwaps");
+      if (cmpEl) cmpEl.textContent = algoComparisons;
+      if (swpEl) swpEl.textContent = algoSwaps;
+    }
 
     function drawAlgo() {
       const c = document.getElementById("canvasAlgo");
@@ -1993,15 +2266,28 @@
         const x = padX + idx * (barW + gap);
         const y = c.height - 35 - h;
 
-        if (idx === algoFound) ctx.fillStyle = "#10B981";
-        else if (algoHighlight.includes(idx)) ctx.fillStyle = "#D97706";
-        else ctx.fillStyle = "#FDE68A";
+        let fill = "#FDE68A";
+        let stroke = "#D97706";
+        if (idx === algoFound) {
+          fill = "#10B981";
+          stroke = "#059669";
+        } else if (idx === algoMinIdx) {
+          fill = "#7C3AED";
+          stroke = "#5B21B6";
+        } else if (algoHighlight.includes(idx)) {
+          fill = "#D97706";
+          stroke = "#B45309";
+        } else if (algoSortedIndices.includes(idx)) {
+          fill = "#BAE6FD";
+          stroke = "#0284C7";
+        }
 
+        ctx.fillStyle = fill;
         ctx.beginPath();
         ctx.roundRect(x, y, barW, h, [8, 8, 2, 2]);
         ctx.fill();
 
-        ctx.strokeStyle = idx === algoFound ? "#059669" : "#D97706";
+        ctx.strokeStyle = stroke;
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
@@ -2022,6 +2308,9 @@
       algoArr[3] = 42;
       algoHighlight = [];
       algoFound = -1;
+      algoMinIdx = -1;
+      algoSortedIndices = [];
+      updateAlgoCounters(0, 0);
       document.getElementById("algoStatus").textContent = "Generated new unsorted array.";
       drawAlgo();
     });
@@ -2029,24 +2318,115 @@
     document.getElementById("btnBubbleSort").addEventListener("click", () => {
       clearInterval(algoTimer);
       algoFound = -1;
+      algoMinIdx = -1;
+      algoSortedIndices = [];
+      updateAlgoCounters(0, 0);
       let i = 0, j = 0;
       document.getElementById("algoStatus").textContent = "Running Bubble Sort...";
       algoTimer = setInterval(() => {
         if (i >= algoArr.length - 1) {
           clearInterval(algoTimer);
           algoHighlight = [];
+          algoSortedIndices = algoArr.map((_, idx) => idx);
           document.getElementById("algoStatus").textContent = "Array sorted! Ready for Binary Search.";
           drawAlgo();
           return;
         }
         algoHighlight = [j, j + 1];
+        algoComparisons++;
         if (algoArr[j] > algoArr[j + 1]) {
           [algoArr[j], algoArr[j + 1]] = [algoArr[j + 1], algoArr[j]];
+          algoSwaps++;
         }
+        updateAlgoCounters(algoComparisons, algoSwaps);
         drawAlgo();
         j++;
-        if (j >= algoArr.length - i - 1) { j = 0; i++; }
+        if (j >= algoArr.length - i - 1) {
+          algoSortedIndices.push(algoArr.length - 1 - i);
+          j = 0;
+          i++;
+        }
       }, 220);
+    });
+
+    document.getElementById("btnSelectionSort").addEventListener("click", () => {
+      clearInterval(algoTimer);
+      algoFound = -1;
+      algoSortedIndices = [];
+      updateAlgoCounters(0, 0);
+      let i = 0;
+      let minIdx = 0;
+      let j = 1;
+      algoMinIdx = 0;
+      document.getElementById("algoStatus").textContent = "Running Selection Sort...";
+      algoTimer = setInterval(() => {
+        if (i >= algoArr.length - 1) {
+          clearInterval(algoTimer);
+          algoHighlight = [];
+          algoMinIdx = -1;
+          algoSortedIndices = algoArr.map((_, idx) => idx);
+          document.getElementById("algoStatus").textContent = "Array sorted with Selection Sort!";
+          drawAlgo();
+          return;
+        }
+
+        algoSortedIndices = Array.from({ length: i }, (_, idx) => idx);
+
+        if (j < algoArr.length) {
+          algoHighlight = [j];
+          algoMinIdx = minIdx;
+          algoComparisons++;
+          if (algoArr[j] < algoArr[minIdx]) {
+            minIdx = j;
+            algoMinIdx = minIdx;
+          }
+          updateAlgoCounters(algoComparisons, algoSwaps);
+          drawAlgo();
+          j++;
+        } else {
+          if (minIdx !== i) {
+            [algoArr[i], algoArr[minIdx]] = [algoArr[minIdx], algoArr[i]];
+            algoSwaps++;
+            updateAlgoCounters(algoComparisons, algoSwaps);
+          }
+          i++;
+          minIdx = i;
+          j = i + 1;
+          algoHighlight = [];
+          algoMinIdx = i < algoArr.length - 1 ? minIdx : -1;
+          drawAlgo();
+        }
+      }, 220);
+    });
+
+    document.getElementById("btnLinearSearch").addEventListener("click", () => {
+      clearInterval(algoTimer);
+      const target = Number(document.getElementById("searchTargetInput").value);
+      let i = 0;
+      algoFound = -1;
+      algoMinIdx = -1;
+      algoSortedIndices = [];
+      updateAlgoCounters(0, 0);
+      document.getElementById("algoStatus").textContent = `Running Linear Search for ${target}...`;
+      algoTimer = setInterval(() => {
+        if (i >= algoArr.length) {
+          clearInterval(algoTimer);
+          algoHighlight = [];
+          document.getElementById("algoStatus").textContent = `Target ${target} not found.`;
+          drawAlgo();
+          return;
+        }
+        algoHighlight = [i];
+        algoComparisons++;
+        updateAlgoCounters(algoComparisons, algoSwaps);
+        if (algoArr[i] === target) {
+          algoFound = i;
+          clearInterval(algoTimer);
+          document.getElementById("algoStatus").textContent = `Found ${target} at index [${i}]!`;
+        }
+        drawAlgo();
+        i++;
+      }, 350);
     });
 
     document.getElementById("btnBinarySearch").addEventListener("click", () => {
@@ -2055,6 +2435,9 @@
       const target = Number(document.getElementById("searchTargetInput").value);
       let lo = 0, hi = algoArr.length - 1;
       algoFound = -1;
+      algoMinIdx = -1;
+      algoSortedIndices = algoArr.map((_, idx) => idx);
+      updateAlgoCounters(0, 0);
       document.getElementById("algoStatus").textContent = `Sorted array. Searching for ${target}...`;
       algoTimer = setInterval(() => {
         if (lo > hi) {
@@ -2066,6 +2449,8 @@
         }
         const mid = Math.floor((lo + hi) / 2);
         algoHighlight = [lo, mid, hi];
+        algoComparisons++;
+        updateAlgoCounters(algoComparisons, algoSwaps);
         if (algoArr[mid] === target) {
           algoFound = mid;
           clearInterval(algoTimer);
@@ -2599,6 +2984,504 @@
     document.getElementById("btnRecReset").addEventListener("click", resetRecursion);
     document.getElementById("recFnSelect").addEventListener("change", resetRecursion);
     document.getElementById("recNInput").addEventListener("change", resetRecursion);
+
+    // Privacy Notice Modal
+    const privacyModal = document.getElementById("privacyModal");
+    const openPrivacyModalBtn = document.getElementById("openPrivacyModalBtn");
+    if (privacyModal && openPrivacyModalBtn) {
+      openPrivacyModalBtn.addEventListener("click", () => {
+        privacyModal.showModal();
+      });
+
+      // Fallback light-dismiss for browsers without native <dialog closedby="any">
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutsideModal = (e) => {
+          const r = privacyModal.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        privacyModal.addEventListener("pointerdown", (e) => {
+          pressedOutside = isOutsideModal(e);
+        });
+        privacyModal.addEventListener("pointerup", (e) => {
+          if (pressedOutside && isOutsideModal(e)) privacyModal.close();
+          pressedOutside = false;
+        });
+      }
+    }
+
+    // --- SIM 14: C Pointer & Memory Address Visualizer ---
+    let ptrArr = [10, 25, 42, 7, 99, 18];
+    let ptrIdx = 0;
+    let ptrLastJump = null;
+    const PTR_BASE_ADDR = 0x1000;
+
+    function formatAddr(idx) {
+      return "0x" + (PTR_BASE_ADDR + idx * 4).toString(16).toUpperCase();
+    }
+
+    function drawPointers() {
+      const c = document.getElementById("canvasPointers");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const n = ptrArr.length;
+      const padX = 50;
+      const gap = 16;
+      const cellW = (c.width - padX * 2 - gap * (n - 1)) / n;
+      const cellH = 84;
+      const cellY = 48;
+
+      // Draw contiguous memory grid
+      ptrArr.forEach((val, idx) => {
+        const x = padX + idx * (cellW + gap);
+        const isActive = idx === ptrIdx;
+
+        // Address label above cell
+        ctx.fillStyle = isActive ? "#B45309" : "#57534E";
+        ctx.font = isActive ? "700 12px JetBrains Mono" : "12px JetBrains Mono";
+        ctx.textAlign = "center";
+        ctx.fillText(formatAddr(idx), x + cellW / 2, cellY - 12);
+
+        // Memory cell box
+        ctx.fillStyle = isActive ? "#FEF3C7" : "#FAF8F5";
+        ctx.beginPath();
+        ctx.roundRect(x, cellY, cellW, cellH, 10);
+        ctx.fill();
+
+        ctx.strokeStyle = isActive ? "#D97706" : "#D6D3D1";
+        ctx.lineWidth = isActive ? 2.5 : 1.5;
+        ctx.stroke();
+
+        // Value inside cell
+        ctx.fillStyle = "#1C1917";
+        ctx.font = "700 22px JetBrains Mono";
+        ctx.fillText(val, x + cellW / 2, cellY + 46);
+
+        // Variable label below value
+        ctx.fillStyle = "#78716C";
+        ctx.font = "11px JetBrains Mono";
+        ctx.fillText(`arr[${idx}]`, x + cellW / 2, cellY + 70);
+      });
+
+      // Draw pointer variable p box at bottom center
+      const pBoxW = 240;
+      const pBoxH = 64;
+      const pBoxX = (c.width - pBoxW) / 2;
+      const pBoxY = 205;
+
+      ctx.fillStyle = "#1C1917";
+      ctx.beginPath();
+      ctx.roundRect(pBoxX, pBoxY, pBoxW, pBoxH, 12);
+      ctx.fill();
+
+      ctx.fillStyle = "#FDE68A";
+      ctx.font = "700 13px JetBrains Mono";
+      ctx.textAlign = "center";
+      ctx.fillText(`int *p = ${formatAddr(ptrIdx)}`, pBoxX + pBoxW / 2, pBoxY + 26);
+
+      ctx.fillStyle = "#A7F3D0";
+      ctx.font = "12px JetBrains Mono";
+      ctx.fillText(`*p == ${ptrArr[ptrIdx]}  (&arr[${ptrIdx}])`, pBoxX + pBoxW / 2, pBoxY + 48);
+
+      // Draw arrow from p box to active memory cell
+      const targetX = padX + ptrIdx * (cellW + gap) + cellW / 2;
+      const targetY = cellY + cellH + 4;
+      const startX = pBoxX + pBoxW / 2;
+      const startY = pBoxY - 2;
+
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.bezierCurveTo(startX, startY - 35, targetX, targetY + 35, targetX, targetY);
+      ctx.stroke();
+
+      // Arrowhead pointing up to active cell
+      ctx.fillStyle = "#D97706";
+      ctx.beginPath();
+      ctx.moveTo(targetX, targetY);
+      ctx.lineTo(targetX - 6, targetY + 10);
+      ctx.lineTo(targetX + 6, targetY + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Scale-factor jump badge
+      if (ptrLastJump) {
+        const badgeText = `sizeof(int): ${ptrLastJump}`;
+        ctx.fillStyle = "#FEF3C7";
+        ctx.strokeStyle = "#D97706";
+        ctx.lineWidth = 1;
+        const bw = 180;
+        const bx = c.width - bw - 30;
+        const by = 220;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, 32, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#B45309";
+        ctx.font = "600 12px JetBrains Mono";
+        ctx.textAlign = "center";
+        ctx.fillText(badgeText, bx + bw / 2, by + 20);
+      }
+    }
+
+    document.getElementById("btnPtrInit").addEventListener("click", () => {
+      ptrIdx = 0;
+      ptrLastJump = null;
+      document.getElementById("ptrStatus").textContent = `int *p = &arr[0]; -> p holds ${formatAddr(0)}, *p = ${ptrArr[0]}.`;
+      drawPointers();
+    });
+
+    document.getElementById("btnPtrInc").addEventListener("click", () => {
+      if (ptrIdx < ptrArr.length - 1) {
+        const prevAddr = formatAddr(ptrIdx);
+        ptrIdx++;
+        ptrLastJump = "+4 bytes";
+        document.getElementById("ptrStatus").textContent = `p++: ${prevAddr} -> ${formatAddr(ptrIdx)} (+4 bytes, sizeof(int)). *p = ${ptrArr[ptrIdx]}.`;
+      } else {
+        ptrLastJump = null;
+        document.getElementById("ptrStatus").textContent = `Already at &arr[${ptrArr.length - 1}] (${formatAddr(ptrIdx)}).`;
+      }
+      drawPointers();
+    });
+
+    document.getElementById("btnPtrDec").addEventListener("click", () => {
+      if (ptrIdx > 0) {
+        const prevAddr = formatAddr(ptrIdx);
+        ptrIdx--;
+        ptrLastJump = "-4 bytes";
+        document.getElementById("ptrStatus").textContent = `p--: ${prevAddr} -> ${formatAddr(ptrIdx)} (-4 bytes, sizeof(int)). *p = ${ptrArr[ptrIdx]}.`;
+      } else {
+        ptrLastJump = null;
+        document.getElementById("ptrStatus").textContent = `Already at &arr[0] (${formatAddr(0)}).`;
+      }
+      drawPointers();
+    });
+
+    document.getElementById("btnPtrDerefSet").addEventListener("click", () => {
+      const newVal = Number(document.getElementById("ptrNewValInput").value);
+      ptrArr[ptrIdx] = Number.isNaN(newVal) ? 0 : newVal;
+      ptrLastJump = null;
+      document.getElementById("ptrStatus").textContent = `*p = ${ptrArr[ptrIdx]}; -> wrote ${ptrArr[ptrIdx]} into ${formatAddr(ptrIdx)} (arr[${ptrIdx}]).`;
+      drawPointers();
+    });
+
+    // ======================= INTERACTIVE QUIZ MODE =======================
+    const STORAGE_QUIZ_SCORES = "btech_cse_quiz_scores_v1";
+    let quizScoresState = JSON.parse(localStorage.getItem(STORAGE_QUIZ_SCORES) || "{}");
+    let quizSession = null;
+
+    function validateQuizItems(list) {
+      if (!Array.isArray(list)) return null;
+      const valid = list
+        .map(item => {
+          if (!item || typeof item.question !== "string" || !Array.isArray(item.options)) return null;
+          const options = item.options.map(o => String(o).trim()).filter(Boolean);
+          const ansIdx = Number(item.answerIndex);
+          if (!item.question.trim() || options.length < 2 || options.length > 6 || !Number.isInteger(ansIdx) || ansIdx < 0 || ansIdx >= options.length) {
+            return null;
+          }
+          return {
+            question: item.question.trim(),
+            options,
+            answerIndex: ansIdx,
+            explanation: typeof item.explanation === "string" ? item.explanation.trim() : ""
+          };
+        })
+        .filter(Boolean);
+      return valid.length ? valid : null;
+    }
+
+    function parseFormattedMcqText(rawText) {
+      if (typeof rawText !== "string" || !rawText.trim()) return null;
+      const blocks = rawText.trim().split(/\n(?=\s*(?:Q?\d+[.)]|###\s*Q?\d+))/i);
+      const parsed = [];
+      for (const block of blocks) {
+        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+        if (lines.length < 4) continue;
+        const qLine = lines[0].replace(/^(?:###\s*)?(?:Q?\d+[.)]\s*)/i, "").trim();
+        const options = [];
+        let answerLetter = null;
+        let explanation = "";
+        for (let i = 1; i < lines.length; i++) {
+          const optMatch = lines[i].match(/^([A-D])[.)]\s+(.+)$/i);
+          if (optMatch) {
+            options.push(optMatch[2].trim());
+            continue;
+          }
+          const ansMatch = lines[i].match(/^(?:\*\*)?Answer(?:\*\*)?\s*:\s*([A-D])\b/i);
+          if (ansMatch) {
+            answerLetter = ansMatch[1].toUpperCase();
+            continue;
+          }
+          const expMatch = lines[i].match(/^(?:\*\*)?Explanation(?:\*\*)?\s*:\s*(.+)$/i);
+          if (expMatch) {
+            explanation = expMatch[1].trim();
+          }
+        }
+        const ansIdx = answerLetter ? "ABCD".indexOf(answerLetter) : -1;
+        if (qLine && options.length >= 2 && ansIdx >= 0 && ansIdx < options.length) {
+          parsed.push({ question: qLine, options, answerIndex: ansIdx, explanation });
+        }
+      }
+      return parsed.length ? parsed : null;
+    }
+
+    function parseQuizResponse(payload) {
+      if (!payload) return null;
+      if (Array.isArray(payload.quiz)) {
+        const direct = validateQuizItems(payload.quiz);
+        if (direct) return direct;
+      }
+      const rawText = typeof payload === "string" ? payload : (payload.text || "");
+      if (!rawText.trim()) return null;
+
+      let cleaned = rawText.trim();
+      const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenceMatch) cleaned = fenceMatch[1].trim();
+
+      try {
+        const obj = JSON.parse(cleaned);
+        const list = Array.isArray(obj) ? obj : obj?.questions;
+        const fromJson = validateQuizItems(list);
+        if (fromJson) return fromJson;
+      } catch {}
+
+      return parseFormattedMcqText(rawText);
+    }
+
+    function getQuizStats() {
+      if (!quizSession) return { correct: 0, wrong: 0, answered: 0, total: 0 };
+      let correct = 0;
+      let wrong = 0;
+      quizSession.questions.forEach((q, idx) => {
+        const chosen = quizSession.answers[idx];
+        if (chosen === null || chosen === undefined) return;
+        if (chosen === q.answerIndex) correct++;
+        else wrong++;
+      });
+      return {
+        correct,
+        wrong,
+        answered: correct + wrong,
+        total: quizSession.questions.length
+      };
+    }
+
+    function openQuizModal(questions, unitId, unitMeta) {
+      quizSession = {
+        unitId,
+        meta: { ...unitMeta },
+        questions,
+        answers: new Array(questions.length).fill(null),
+        currentIdx: 0,
+        warnedUnanswered: false
+      };
+      document.getElementById("quizUnitCode").textContent = unitMeta.code || "UNIT";
+      document.getElementById("quizUnitTitle").textContent = unitMeta.title || "Interactive Quiz";
+      const best = unitId ? quizScoresState[unitId] : null;
+      const bestBadge = document.getElementById("quizBestBadge");
+      if (best) {
+        bestBadge.textContent = `Best: ${best.score}/${best.total}`;
+        bestBadge.classList.remove("hidden");
+      } else {
+        bestBadge.classList.add("hidden");
+      }
+      document.getElementById("quizModalBackdrop").classList.remove("hidden");
+      renderQuizQuestion();
+    }
+
+    function closeQuizModal() {
+      document.getElementById("quizModalBackdrop").classList.add("hidden");
+    }
+
+    function renderQuizQuestion() {
+      if (!quizSession) return;
+      const { questions, answers, currentIdx } = quizSession;
+      const q = questions[currentIdx];
+      const chosen = answers[currentIdx];
+      const stats = getQuizStats();
+
+      document.getElementById("quizQuestionArea").classList.remove("hidden");
+      document.getElementById("quizResultsArea").classList.add("hidden");
+      document.getElementById("quizFooterQuestion").classList.remove("hidden");
+      document.getElementById("quizFooterResults").classList.add("hidden");
+      document.getElementById("quizUnansweredHint").classList.add("hidden");
+
+      document.getElementById("quizScoreBadge").textContent = `Score: ${stats.correct}/${stats.total}`;
+      document.getElementById("quizProgressLabel").textContent = `Question ${currentIdx + 1} of ${stats.total}`;
+      document.getElementById("quizAnsweredLabel").textContent = `${stats.answered} answered`;
+      document.getElementById("quizProgressBar").style.width = `${Math.round(((currentIdx + 1) / stats.total) * 100)}%`;
+
+      document.getElementById("quizQuestionText").textContent = `${currentIdx + 1}. ${q.question}`;
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const optionsBox = document.getElementById("quizOptionsList");
+      optionsBox.innerHTML = q.options.map((opt, idx) => {
+        let btnCls = "bg-white border-warmBorder text-charcoal hover:border-amberMid hover:bg-amberSoft/30";
+        let badgeCls = "bg-cream border-warmBorder text-stoneMuted";
+        if (chosen !== null) {
+          if (idx === q.answerIndex) {
+            btnCls = "bg-emerald-50 border-emerald-500 text-emerald-900 font-medium";
+            badgeCls = "bg-emerald-600 border-emerald-600 text-white";
+          } else if (idx === chosen) {
+            btnCls = "bg-rose-50 border-rose-500 text-rose-900";
+            badgeCls = "bg-rose-600 border-rose-600 text-white";
+          } else {
+            btnCls = "bg-cream/60 border-warmBorder text-stoneMuted opacity-70";
+          }
+        }
+        return `
+          <button type="button" data-opt-idx="${idx}" ${chosen !== null ? "disabled" : ""} class="quiz-opt-btn w-full text-left p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-3 transition ${btnCls}">
+            <span class="w-6 h-6 rounded-lg border font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 ${badgeCls}">${letters[idx] || idx + 1}</span>
+            <span class="flex-1 leading-relaxed"></span>
+          </button>
+        `;
+      }).join("");
+
+      optionsBox.querySelectorAll(".quiz-opt-btn").forEach((btn, idx) => {
+        btn.querySelector("span:last-child").textContent = q.options[idx];
+        btn.addEventListener("click", () => selectQuizOption(idx));
+      });
+
+      const expBox = document.getElementById("quizExplanationBox");
+      if (chosen !== null) {
+        const isCorrect = chosen === q.answerIndex;
+        const prefix = isCorrect ? "✓ Correct!" : `✕ Incorrect — Correct answer is ${letters[q.answerIndex]}.`;
+        expBox.innerHTML = `<strong class="${isCorrect ? "text-emerald-700" : "text-rose-700"}">${prefix}</strong> ${q.explanation ? q.explanation.replace(/&/g, "&amp;").replace(/</g, "&lt;") : ""}`;
+        expBox.classList.remove("hidden");
+      } else {
+        expBox.classList.add("hidden");
+      }
+
+      document.getElementById("btnQuizPrev").disabled = currentIdx === 0;
+      document.getElementById("btnQuizNext").textContent = currentIdx === stats.total - 1 ? "Finish & View Score" : "Next";
+    }
+
+    function selectQuizOption(optIdx) {
+      if (!quizSession || quizSession.answers[quizSession.currentIdx] !== null) return;
+      quizSession.answers[quizSession.currentIdx] = optIdx;
+      quizSession.warnedUnanswered = false;
+      renderQuizQuestion();
+    }
+
+    function renderQuizResults() {
+      if (!quizSession) return;
+      const stats = getQuizStats();
+      const skipped = stats.total - stats.answered;
+      const pct = stats.total ? Math.round((stats.correct / stats.total) * 100) : 0;
+
+      if (quizSession.unitId) {
+        const prev = quizScoresState[quizSession.unitId];
+        if (!prev || stats.correct >= prev.score) {
+          quizScoresState[quizSession.unitId] = { score: stats.correct, total: stats.total, updatedAt: new Date().toISOString() };
+          localStorage.setItem(STORAGE_QUIZ_SCORES, JSON.stringify(quizScoresState));
+        }
+        const best = quizScoresState[quizSession.unitId];
+        const bestBadge = document.getElementById("quizBestBadge");
+        bestBadge.textContent = `Best: ${best.score}/${best.total}`;
+        bestBadge.classList.remove("hidden");
+      }
+
+      document.getElementById("quizQuestionArea").classList.add("hidden");
+      document.getElementById("quizResultsArea").classList.remove("hidden");
+      document.getElementById("quizFooterQuestion").classList.add("hidden");
+      document.getElementById("quizFooterResults").classList.remove("hidden");
+
+      document.getElementById("quizScoreBadge").textContent = `Score: ${stats.correct}/${stats.total}`;
+      document.getElementById("quizFinalScore").textContent = `${stats.correct}/${stats.total}`;
+      document.getElementById("quizFinalPct").textContent = `(${pct}%)`;
+      document.getElementById("quizCountCorrect").textContent = stats.correct;
+      document.getElementById("quizCountWrong").textContent = stats.wrong;
+      document.getElementById("quizCountSkipped").textContent = skipped;
+
+      let note = "Keep practicing — review the explanations below and try again.";
+      if (pct >= 80) note = "Great grasp of this unit! You're exam-ready.";
+      else if (pct >= 60) note = "Solid attempt! Brush up on the missed questions.";
+      document.getElementById("quizSummaryNote").textContent = note;
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const reviewList = document.getElementById("quizReviewList");
+      reviewList.innerHTML = quizSession.questions.map((q, idx) => {
+        const chosen = quizSession.answers[idx];
+        const isCorrect = chosen === q.answerIndex;
+        const badge = chosen === null
+          ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stoneMuted font-mono text-[10px]">Skipped</span>'
+          : (isCorrect
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px]">Correct</span>'
+            : `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-mono text-[10px]">Picked ${letters[chosen]} · Ans ${letters[q.answerIndex]}</span>`);
+        return `
+          <div class="p-3 rounded-xl bg-cream border border-warmBorder flex items-start justify-between gap-2">
+            <span class="text-charcoal font-medium">${idx + 1}. ${q.question.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>
+            <span class="shrink-0">${badge}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("btnQuizPrev").addEventListener("click", () => {
+      if (!quizSession || quizSession.currentIdx === 0) return;
+      quizSession.currentIdx--;
+      quizSession.warnedUnanswered = false;
+      renderQuizQuestion();
+    });
+
+    document.getElementById("btnQuizNext").addEventListener("click", () => {
+      if (!quizSession) return;
+      const total = quizSession.questions.length;
+      if (quizSession.currentIdx < total - 1) {
+        quizSession.currentIdx++;
+        quizSession.warnedUnanswered = false;
+        renderQuizQuestion();
+        return;
+      }
+      const stats = getQuizStats();
+      const remaining = stats.total - stats.answered;
+      if (remaining > 0 && !quizSession.warnedUnanswered) {
+        quizSession.warnedUnanswered = true;
+        const hint = document.getElementById("quizUnansweredHint");
+        hint.textContent = `${remaining} unanswered — click again to finish`;
+        hint.classList.remove("hidden");
+        return;
+      }
+      renderQuizResults();
+    });
+
+    document.getElementById("btnQuizRetry").addEventListener("click", () => {
+      if (!quizSession) return;
+      quizSession.answers = new Array(quizSession.questions.length).fill(null);
+      quizSession.currentIdx = 0;
+      quizSession.warnedUnanswered = false;
+      renderQuizQuestion();
+    });
+
+    document.getElementById("btnQuizSaveNotes").addEventListener("click", () => {
+      if (!quizSession) return;
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const md = quizSession.questions.map((q, idx) => {
+        const opts = q.options.map((o, oi) => `- ${letters[oi]}) ${o}`).join("\n");
+        const exp = q.explanation ? `\nExplanation: ${q.explanation}` : "";
+        return `**Q${idx + 1}. ${q.question}**\n${opts}\n**Answer:** ${letters[q.answerIndex]}${exp}`;
+      }).join("\n\n");
+      const ta = document.getElementById("noteTextarea");
+      ta.value = ta.value ? `${ta.value}\n\n---\n\n${md}` : md;
+      closeQuizModal();
+      showToast("Quiz saved to note editor! Click Save Note.");
+    });
+
+    document.getElementById("closeQuizModalBtn").addEventListener("click", closeQuizModal);
+    document.getElementById("btnQuizDone").addEventListener("click", closeQuizModal);
+    document.getElementById("quizModalBackdrop").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeQuizModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("quizModalBackdrop").classList.contains("hidden")) {
+        closeQuizModal();
+      }
+    });
 
     // Initial boot
     window.addEventListener("DOMContentLoaded", () => {
