@@ -883,6 +883,74 @@
     </div>
   </aside>
 
+  <!-- ======================= INTERACTIVE QUIZ MODAL ======================= -->
+  <div id="quizModalBackdrop" class="fixed inset-0 bg-charcoal/40 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-3 sm:p-5 no-print" role="dialog" aria-modal="true" aria-labelledby="quizUnitTitle">
+    <div id="quizModal" class="w-full max-w-xl bg-white rounded-2xl border border-warmBorder shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 sm:p-5 border-b border-warmBorder bg-cream/80 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quizUnitCode" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-amberSoft text-amberDeep border border-amberLight">UNIT</span>
+            <span id="quizScoreBadge" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-charcoal border border-warmBorder">Score: 0/5</span>
+            <span id="quizBestBadge" class="hidden font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Best: --</span>
+          </div>
+          <h3 id="quizUnitTitle" class="font-serif text-lg sm:text-xl font-semibold text-charcoal mt-1.5 truncate">Interactive Quiz</h3>
+        </div>
+        <button id="closeQuizModalBtn" type="button" aria-label="Close quiz" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="px-4 sm:px-5 pt-3 pb-2 bg-cream/40 border-b border-warmBorder">
+        <div class="flex items-center justify-between text-[11px] font-mono text-stoneMuted mb-1.5">
+          <span id="quizProgressLabel">Question 1 of 5</span>
+          <span id="quizAnsweredLabel">0 answered</span>
+        </div>
+        <div class="w-full h-1.5 bg-amberSoft rounded-full overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-amberDeep rounded-full transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <div id="quizQuestionArea" class="space-y-4">
+          <p id="quizQuestionText" class="text-sm sm:text-base font-medium text-charcoal leading-relaxed"></p>
+          <div id="quizOptionsList" class="space-y-2.5"></div>
+          <div id="quizExplanationBox" class="hidden p-3.5 rounded-xl bg-cream border border-warmBorder text-xs leading-relaxed text-charcoal"></div>
+        </div>
+
+        <div id="quizResultsArea" class="hidden space-y-4">
+          <div class="p-5 rounded-2xl bg-cream border border-warmBorder text-center">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-amberDeep font-semibold">Quiz Complete</p>
+            <div class="mt-2 flex items-baseline justify-center gap-2">
+              <span id="quizFinalScore" class="font-serif text-4xl font-semibold text-charcoal">0/5</span>
+              <span id="quizFinalPct" class="font-mono text-sm font-semibold text-amberDeep">(0%)</span>
+            </div>
+            <p id="quizSummaryNote" class="mt-2 text-xs text-stoneMuted"></p>
+            <div class="mt-4 grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-medium"><span id="quizCountCorrect" class="block font-mono text-base font-bold">0</span>Correct</div>
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium"><span id="quizCountWrong" class="block font-mono text-base font-bold">0</span>Incorrect</div>
+              <div class="p-2.5 rounded-xl bg-white border border-warmBorder text-stoneMuted font-medium"><span id="quizCountSkipped" class="block font-mono text-base font-bold">0</span>Skipped</div>
+            </div>
+          </div>
+          <div id="quizReviewList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <div id="quizFooterQuestion" class="p-4 border-t border-warmBorder bg-cream/60 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnQuizPrev" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition disabled:opacity-40 disabled:cursor-not-allowed">Previous</button>
+        <span id="quizUnansweredHint" class="hidden text-[11px] text-amberDeep font-medium"></span>
+        <button id="btnQuizNext" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Next</button>
+      </div>
+
+      <div id="quizFooterResults" class="hidden p-4 border-t border-warmBorder bg-cream/60 flex flex-wrap items-center justify-between gap-2">
+        <button id="btnQuizRetry" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition">Retry Quiz</button>
+        <div class="flex items-center gap-2">
+          <button id="btnQuizSaveNotes" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Save to Notes</button>
+          <button id="btnQuizDone" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-charcoal text-white text-xs font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print"></div>
 
@@ -1196,6 +1264,48 @@
         languageSelectors.forEach(other => { other.value = selector.value; });
       });
     });
+
+    async function callGeminiQuiz(promptText) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      try {
+        const res = await fetch("/api/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: promptText,
+            stream: false,
+            format: "quiz",
+            language: languageSelectors[0].value
+          }),
+          signal: controller.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          let fallback = "AI assistant is temporarily unavailable. Please try again in a moment.";
+          if (res.status === 429 || res.status === 503) {
+            fallback = "AI assistant is busy right now. Please try again in a moment.";
+          } else if (res.status === 504) {
+            fallback = "AI request timed out. Please try again in a moment.";
+          }
+          throw new Error(data.error || fallback);
+        }
+        if (!data.text && !data.quiz) {
+          throw new Error("AI assistant returned an empty response. Please try again.");
+        }
+        return data;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("AI request timed out. Please try again in a moment.");
+        }
+        if (err && err.name === "TypeError") {
+          throw new Error("Could not reach the AI assistant. Check your connection and try again.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
 
     async function callGemini(promptText, onChunk) {
       const controller = new AbortController();
@@ -1551,20 +1661,31 @@
 
       try {
         let prompt = "";
-        if (kind === "notes") {
-          prompt = `Generate 7-mark exam-oriented study notes in Markdown for Subject: ${activeUnitMeta.code}, Unit: ${activeUnitMeta.title}. Syllabus topics: ${activeUnitMeta.topics}. Include: Definition, Key Points, Formula/Syntax, Example, and Exam Tip.`;
-        } else if (kind === "explain") {
-          prompt = `Explain simply (ELI5 with a visual analogy) for a 1st-year B.Tech CSE student: ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
-        } else if (kind === "quiz") {
-          prompt = `Create 5 quick MCQs or Viva questions with answers for ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
+        if (kind === "quiz") {
+          prompt = `Create 5 exam-focused multiple-choice questions for ${activeUnitMeta.code} - ${activeUnitMeta.title}. Syllabus topics: ${activeUnitMeta.topics}`;
+          const quizRes = await callGeminiQuiz(prompt);
+          const parsedQuiz = parseQuizResponse(quizRes);
+          if (parsedQuiz && parsedQuiz.length) {
+            openQuizModal(parsedQuiz, activeUnitId, activeUnitMeta);
+          } else {
+            const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
+            ta.value = prefix + (quizRes.text || "");
+            showToast("Quiz added as Markdown notes! Click Save Note.");
+          }
+        } else {
+          if (kind === "notes") {
+            prompt = `Generate 7-mark exam-oriented study notes in Markdown for Subject: ${activeUnitMeta.code}, Unit: ${activeUnitMeta.title}. Syllabus topics: ${activeUnitMeta.topics}. Include: Definition, Key Points, Formula/Syntax, Example, and Exam Tip.`;
+          } else if (kind === "explain") {
+            prompt = `Explain simply (ELI5 with a visual analogy) for a 1st-year B.Tech CSE student: ${activeUnitMeta.code} - ${activeUnitMeta.title}. Topics: ${activeUnitMeta.topics}`;
+          }
+          const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
+          const reply = await callGemini(prompt, (fullText) => {
+            ta.value = prefix + fullText;
+            ta.scrollTop = ta.scrollHeight;
+          });
+          ta.value = prefix + reply;
+          showToast("AI content added to note! Click Save Note.");
         }
-        const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
-        const reply = await callGemini(prompt, (fullText) => {
-          ta.value = prefix + fullText;
-          ta.scrollTop = ta.scrollHeight;
-        });
-        ta.value = prefix + reply;
-        showToast("AI content added to note! Click Save Note.");
       } catch (err) {
         const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
         errBox.textContent = msg;
@@ -2886,6 +3007,320 @@
       ptrLastJump = null;
       document.getElementById("ptrStatus").textContent = `*p = ${ptrArr[ptrIdx]}; -> wrote ${ptrArr[ptrIdx]} into ${formatAddr(ptrIdx)} (arr[${ptrIdx}]).`;
       drawPointers();
+    });
+
+    // ======================= INTERACTIVE QUIZ MODE =======================
+    const STORAGE_QUIZ_SCORES = "btech_cse_quiz_scores_v1";
+    let quizScoresState = JSON.parse(localStorage.getItem(STORAGE_QUIZ_SCORES) || "{}");
+    let quizSession = null;
+
+    function validateQuizItems(list) {
+      if (!Array.isArray(list)) return null;
+      const valid = list
+        .map(item => {
+          if (!item || typeof item.question !== "string" || !Array.isArray(item.options)) return null;
+          const options = item.options.map(o => String(o).trim()).filter(Boolean);
+          const ansIdx = Number(item.answerIndex);
+          if (!item.question.trim() || options.length < 2 || options.length > 6 || !Number.isInteger(ansIdx) || ansIdx < 0 || ansIdx >= options.length) {
+            return null;
+          }
+          return {
+            question: item.question.trim(),
+            options,
+            answerIndex: ansIdx,
+            explanation: typeof item.explanation === "string" ? item.explanation.trim() : ""
+          };
+        })
+        .filter(Boolean);
+      return valid.length ? valid : null;
+    }
+
+    function parseFormattedMcqText(rawText) {
+      if (typeof rawText !== "string" || !rawText.trim()) return null;
+      const blocks = rawText.trim().split(/\n(?=\s*(?:Q?\d+[.)]|###\s*Q?\d+))/i);
+      const parsed = [];
+      for (const block of blocks) {
+        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+        if (lines.length < 4) continue;
+        const qLine = lines[0].replace(/^(?:###\s*)?(?:Q?\d+[.)]\s*)/i, "").trim();
+        const options = [];
+        let answerLetter = null;
+        let explanation = "";
+        for (let i = 1; i < lines.length; i++) {
+          const optMatch = lines[i].match(/^([A-D])[.)]\s+(.+)$/i);
+          if (optMatch) {
+            options.push(optMatch[2].trim());
+            continue;
+          }
+          const ansMatch = lines[i].match(/^(?:\*\*)?Answer(?:\*\*)?\s*:\s*([A-D])\b/i);
+          if (ansMatch) {
+            answerLetter = ansMatch[1].toUpperCase();
+            continue;
+          }
+          const expMatch = lines[i].match(/^(?:\*\*)?Explanation(?:\*\*)?\s*:\s*(.+)$/i);
+          if (expMatch) {
+            explanation = expMatch[1].trim();
+          }
+        }
+        const ansIdx = answerLetter ? "ABCD".indexOf(answerLetter) : -1;
+        if (qLine && options.length >= 2 && ansIdx >= 0 && ansIdx < options.length) {
+          parsed.push({ question: qLine, options, answerIndex: ansIdx, explanation });
+        }
+      }
+      return parsed.length ? parsed : null;
+    }
+
+    function parseQuizResponse(payload) {
+      if (!payload) return null;
+      if (Array.isArray(payload.quiz)) {
+        const direct = validateQuizItems(payload.quiz);
+        if (direct) return direct;
+      }
+      const rawText = typeof payload === "string" ? payload : (payload.text || "");
+      if (!rawText.trim()) return null;
+
+      let cleaned = rawText.trim();
+      const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenceMatch) cleaned = fenceMatch[1].trim();
+
+      try {
+        const obj = JSON.parse(cleaned);
+        const list = Array.isArray(obj) ? obj : obj?.questions;
+        const fromJson = validateQuizItems(list);
+        if (fromJson) return fromJson;
+      } catch {}
+
+      return parseFormattedMcqText(rawText);
+    }
+
+    function getQuizStats() {
+      if (!quizSession) return { correct: 0, wrong: 0, answered: 0, total: 0 };
+      let correct = 0;
+      let wrong = 0;
+      quizSession.questions.forEach((q, idx) => {
+        const chosen = quizSession.answers[idx];
+        if (chosen === null || chosen === undefined) return;
+        if (chosen === q.answerIndex) correct++;
+        else wrong++;
+      });
+      return {
+        correct,
+        wrong,
+        answered: correct + wrong,
+        total: quizSession.questions.length
+      };
+    }
+
+    function openQuizModal(questions, unitId, unitMeta) {
+      quizSession = {
+        unitId,
+        meta: { ...unitMeta },
+        questions,
+        answers: new Array(questions.length).fill(null),
+        currentIdx: 0,
+        warnedUnanswered: false
+      };
+      document.getElementById("quizUnitCode").textContent = unitMeta.code || "UNIT";
+      document.getElementById("quizUnitTitle").textContent = unitMeta.title || "Interactive Quiz";
+      const best = unitId ? quizScoresState[unitId] : null;
+      const bestBadge = document.getElementById("quizBestBadge");
+      if (best) {
+        bestBadge.textContent = `Best: ${best.score}/${best.total}`;
+        bestBadge.classList.remove("hidden");
+      } else {
+        bestBadge.classList.add("hidden");
+      }
+      document.getElementById("quizModalBackdrop").classList.remove("hidden");
+      renderQuizQuestion();
+    }
+
+    function closeQuizModal() {
+      document.getElementById("quizModalBackdrop").classList.add("hidden");
+    }
+
+    function renderQuizQuestion() {
+      if (!quizSession) return;
+      const { questions, answers, currentIdx } = quizSession;
+      const q = questions[currentIdx];
+      const chosen = answers[currentIdx];
+      const stats = getQuizStats();
+
+      document.getElementById("quizQuestionArea").classList.remove("hidden");
+      document.getElementById("quizResultsArea").classList.add("hidden");
+      document.getElementById("quizFooterQuestion").classList.remove("hidden");
+      document.getElementById("quizFooterResults").classList.add("hidden");
+      document.getElementById("quizUnansweredHint").classList.add("hidden");
+
+      document.getElementById("quizScoreBadge").textContent = `Score: ${stats.correct}/${stats.total}`;
+      document.getElementById("quizProgressLabel").textContent = `Question ${currentIdx + 1} of ${stats.total}`;
+      document.getElementById("quizAnsweredLabel").textContent = `${stats.answered} answered`;
+      document.getElementById("quizProgressBar").style.width = `${Math.round(((currentIdx + 1) / stats.total) * 100)}%`;
+
+      document.getElementById("quizQuestionText").textContent = `${currentIdx + 1}. ${q.question}`;
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const optionsBox = document.getElementById("quizOptionsList");
+      optionsBox.innerHTML = q.options.map((opt, idx) => {
+        let btnCls = "bg-white border-warmBorder text-charcoal hover:border-amberMid hover:bg-amberSoft/30";
+        let badgeCls = "bg-cream border-warmBorder text-stoneMuted";
+        if (chosen !== null) {
+          if (idx === q.answerIndex) {
+            btnCls = "bg-emerald-50 border-emerald-500 text-emerald-900 font-medium";
+            badgeCls = "bg-emerald-600 border-emerald-600 text-white";
+          } else if (idx === chosen) {
+            btnCls = "bg-rose-50 border-rose-500 text-rose-900";
+            badgeCls = "bg-rose-600 border-rose-600 text-white";
+          } else {
+            btnCls = "bg-cream/60 border-warmBorder text-stoneMuted opacity-70";
+          }
+        }
+        return `
+          <button type="button" data-opt-idx="${idx}" ${chosen !== null ? "disabled" : ""} class="quiz-opt-btn w-full text-left p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-3 transition ${btnCls}">
+            <span class="w-6 h-6 rounded-lg border font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 ${badgeCls}">${letters[idx] || idx + 1}</span>
+            <span class="flex-1 leading-relaxed"></span>
+          </button>
+        `;
+      }).join("");
+
+      optionsBox.querySelectorAll(".quiz-opt-btn").forEach((btn, idx) => {
+        btn.querySelector("span:last-child").textContent = q.options[idx];
+        btn.addEventListener("click", () => selectQuizOption(idx));
+      });
+
+      const expBox = document.getElementById("quizExplanationBox");
+      if (chosen !== null) {
+        const isCorrect = chosen === q.answerIndex;
+        const prefix = isCorrect ? "✓ Correct!" : `✕ Incorrect — Correct answer is ${letters[q.answerIndex]}.`;
+        expBox.innerHTML = `<strong class="${isCorrect ? "text-emerald-700" : "text-rose-700"}">${prefix}</strong> ${q.explanation ? q.explanation.replace(/&/g, "&amp;").replace(/</g, "&lt;") : ""}`;
+        expBox.classList.remove("hidden");
+      } else {
+        expBox.classList.add("hidden");
+      }
+
+      document.getElementById("btnQuizPrev").disabled = currentIdx === 0;
+      document.getElementById("btnQuizNext").textContent = currentIdx === stats.total - 1 ? "Finish & View Score" : "Next";
+    }
+
+    function selectQuizOption(optIdx) {
+      if (!quizSession || quizSession.answers[quizSession.currentIdx] !== null) return;
+      quizSession.answers[quizSession.currentIdx] = optIdx;
+      quizSession.warnedUnanswered = false;
+      renderQuizQuestion();
+    }
+
+    function renderQuizResults() {
+      if (!quizSession) return;
+      const stats = getQuizStats();
+      const skipped = stats.total - stats.answered;
+      const pct = stats.total ? Math.round((stats.correct / stats.total) * 100) : 0;
+
+      if (quizSession.unitId) {
+        const prev = quizScoresState[quizSession.unitId];
+        if (!prev || stats.correct >= prev.score) {
+          quizScoresState[quizSession.unitId] = { score: stats.correct, total: stats.total, updatedAt: new Date().toISOString() };
+          localStorage.setItem(STORAGE_QUIZ_SCORES, JSON.stringify(quizScoresState));
+        }
+        const best = quizScoresState[quizSession.unitId];
+        const bestBadge = document.getElementById("quizBestBadge");
+        bestBadge.textContent = `Best: ${best.score}/${best.total}`;
+        bestBadge.classList.remove("hidden");
+      }
+
+      document.getElementById("quizQuestionArea").classList.add("hidden");
+      document.getElementById("quizResultsArea").classList.remove("hidden");
+      document.getElementById("quizFooterQuestion").classList.add("hidden");
+      document.getElementById("quizFooterResults").classList.remove("hidden");
+
+      document.getElementById("quizScoreBadge").textContent = `Score: ${stats.correct}/${stats.total}`;
+      document.getElementById("quizFinalScore").textContent = `${stats.correct}/${stats.total}`;
+      document.getElementById("quizFinalPct").textContent = `(${pct}%)`;
+      document.getElementById("quizCountCorrect").textContent = stats.correct;
+      document.getElementById("quizCountWrong").textContent = stats.wrong;
+      document.getElementById("quizCountSkipped").textContent = skipped;
+
+      let note = "Keep practicing — review the explanations below and try again.";
+      if (pct >= 80) note = "Great grasp of this unit! You're exam-ready.";
+      else if (pct >= 60) note = "Solid attempt! Brush up on the missed questions.";
+      document.getElementById("quizSummaryNote").textContent = note;
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const reviewList = document.getElementById("quizReviewList");
+      reviewList.innerHTML = quizSession.questions.map((q, idx) => {
+        const chosen = quizSession.answers[idx];
+        const isCorrect = chosen === q.answerIndex;
+        const badge = chosen === null
+          ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stoneMuted font-mono text-[10px]">Skipped</span>'
+          : (isCorrect
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px]">Correct</span>'
+            : `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-mono text-[10px]">Picked ${letters[chosen]} · Ans ${letters[q.answerIndex]}</span>`);
+        return `
+          <div class="p-3 rounded-xl bg-cream border border-warmBorder flex items-start justify-between gap-2">
+            <span class="text-charcoal font-medium">${idx + 1}. ${q.question.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>
+            <span class="shrink-0">${badge}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("btnQuizPrev").addEventListener("click", () => {
+      if (!quizSession || quizSession.currentIdx === 0) return;
+      quizSession.currentIdx--;
+      quizSession.warnedUnanswered = false;
+      renderQuizQuestion();
+    });
+
+    document.getElementById("btnQuizNext").addEventListener("click", () => {
+      if (!quizSession) return;
+      const total = quizSession.questions.length;
+      if (quizSession.currentIdx < total - 1) {
+        quizSession.currentIdx++;
+        quizSession.warnedUnanswered = false;
+        renderQuizQuestion();
+        return;
+      }
+      const stats = getQuizStats();
+      const remaining = stats.total - stats.answered;
+      if (remaining > 0 && !quizSession.warnedUnanswered) {
+        quizSession.warnedUnanswered = true;
+        const hint = document.getElementById("quizUnansweredHint");
+        hint.textContent = `${remaining} unanswered — click again to finish`;
+        hint.classList.remove("hidden");
+        return;
+      }
+      renderQuizResults();
+    });
+
+    document.getElementById("btnQuizRetry").addEventListener("click", () => {
+      if (!quizSession) return;
+      quizSession.answers = new Array(quizSession.questions.length).fill(null);
+      quizSession.currentIdx = 0;
+      quizSession.warnedUnanswered = false;
+      renderQuizQuestion();
+    });
+
+    document.getElementById("btnQuizSaveNotes").addEventListener("click", () => {
+      if (!quizSession) return;
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const md = quizSession.questions.map((q, idx) => {
+        const opts = q.options.map((o, oi) => `- ${letters[oi]}) ${o}`).join("\n");
+        const exp = q.explanation ? `\nExplanation: ${q.explanation}` : "";
+        return `**Q${idx + 1}. ${q.question}**\n${opts}\n**Answer:** ${letters[q.answerIndex]}${exp}`;
+      }).join("\n\n");
+      const ta = document.getElementById("noteTextarea");
+      ta.value = ta.value ? `${ta.value}\n\n---\n\n${md}` : md;
+      closeQuizModal();
+      showToast("Quiz saved to note editor! Click Save Note.");
+    });
+
+    document.getElementById("closeQuizModalBtn").addEventListener("click", closeQuizModal);
+    document.getElementById("btnQuizDone").addEventListener("click", closeQuizModal);
+    document.getElementById("quizModalBackdrop").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeQuizModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("quizModalBackdrop").classList.contains("hidden")) {
+        closeQuizModal();
+      }
     });
 
     // Initial boot
